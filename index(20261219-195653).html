@@ -1,0 +1,3795 @@
+<!DOCTYPE html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Uncharted Sovereigns</title><meta name=theme-color content="#0a2133"><link rel=apple-touch-icon href="icon.png"><link rel=manifest href="game.webmanifest">
+<style>
+*{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}body{margin:0;color:#f9f2d9;background:#071b2b;font:16px/1.45 system-ui;overflow:hidden;user-select:none;-webkit-user-select:none}
+canvas{image-rendering:pixelated;max-width:100%}#game,#layer,#play{position:fixed;inset:0;width:100%;height:100%;touch-action:none}#layer:empty,#play[hidden]{display:none}
+#layer{display:grid;place-items:center;pointer-events:none;padding:max(env(safe-area-inset-top),9px) 10px max(env(safe-area-inset-bottom),10px)}
+#layer>*{pointer-events:auto}#layer:has(article){background:#04172790;backdrop-filter:blur(3px);touch-action:auto;pointer-events:auto}
+article{align-self:center;background:linear-gradient(135deg,#14384a,#091e32);border:2px solid #cda565;box-shadow:0 0 0 3px #0a1727,0 15px 45px #0019;border-radius:12px;width:min(570px,100%);max-height:100%;min-height:0;overflow:auto;padding:0 16px 16px;overscroll-behavior:contain}
+header,.row{display:flex;gap:9px;align-items:center;justify-content:space-between}header{position:sticky;top:0;background:#102c40;z-index:2;padding:10px 14px;margin:0 -16px 12px;border-bottom:1px solid #547380}
+h2,h3,h1{font-family:Georgia,serif;margin:0;color:#ffe6a6;line-height:1.1}h3{margin:17px 0 7px;font-size:20px}p{margin:9px 0}small,label{color:#bcd9d7;font-size:.86em}b,em{color:#ffda87}em{font-style:normal;font-weight:bold}hr{border:0;border-top:1px solid #416176;margin:14px 0}
+button,input,select{min-width:0;width:100%;font:inherit;color:#fff4d6;border:1px solid #54798b;background:#0b2031;border-radius:7px;padding:10px;min-height:44px}
+button{cursor:pointer;background:linear-gradient(#244961,#16354e);font-size:.93em;font-weight:650;box-shadow:0 2px #051321}button:active{transform:translateY(2px)}button:disabled{opacity:.52;cursor:default}button:hover:enabled{border-color:#ffe196}
+.gold{color:#32221e;background:linear-gradient(#ffe69b,#eca949);border:1px solid #ffefba;box-shadow:0 3px #92502c}.bad{background:#732f3b}.mint{background:#17635e}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:9px 0}
+label{display:block}select,input{display:block;font-size:16px;padding:7px}header button,.row button{width:auto}section{border-radius:9px;background:#06162378;padding:12px;margin:10px 0}#home{width:min(320px,88vw);text-align:center;align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;padding:7vh 0 5vh;pointer-events:none}
+#home nav{pointer-events:auto;display:grid;gap:10px}#home button{font-size:17px;min-height:51px;border:2px solid #f5cd88;box-shadow:0 4px #08192b}
+h1{text-transform:uppercase;text-shadow:0 3px #682f31,0 6px #132740,2px 0 #132740,-2px 0 #132740;font-size:clamp(30px,11vw,49px);letter-spacing:-.055em;line-height:.99;color:#fff2bc}
+h1 span{display:block;font-size:.68em;letter-spacing:.12em;color:#fffbe3;margin-bottom:7px}
+.kicker{font:bold 12px monospace;letter-spacing:3px;text-transform:uppercase;color:#ffe49b;text-shadow:0 2px #071a33}
+#toast{position:fixed;bottom:25%;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;border-radius:8px;background:#071829f5;text-align:center;pointer-events:none;color:#ffe697;font-weight:bold;z-index:5}#toast:not(:empty){padding:10px 14px;border:1px solid #bd9760}
+#preview{position:sticky;top:65px;z-index:1;background:#10293a;display:flex;align-items:center;gap:12px;padding:7px;border-radius:10px}#preview canvas{width:80px;flex-shrink:0}
+@media(max-height:570px){#home{padding:2vh 0}#home nav{gap:6px}h1{font-size:32px}#home button{min-height:40px;padding:6px}#preview{position:static}}
+#play {
+  pointer-events: none;
+}
+#play button,
+#stick {
+  pointer-events: auto;
+  touch-action: none;
+}
+#status {
+  position: absolute;
+  top: max(9px, env(safe-area-inset-top));
+  left: 10px;
+  right: 10px;
+  display: flex;
+  align-items: start;
+  gap: 6px;
+  font-size: 13px;
+}
+#status button {
+  width: 58px;
+  padding: 4px;
+  min-height: 50px;
+}
+#vitals {
+  background: #081c30ee;
+  border: 1px solid #dcb372;
+  border-radius: 9px;
+  flex: auto;
+  padding: 6px 9px;
+  max-width: 355px;
+  margin-right: auto;
+}
+#mini {
+  width: 60px;
+  height: 60px;
+  border: 2px solid #ecce86;
+  border-radius: 50%;
+  background: #123046;
+}
+#bars {
+  display: flex;
+  gap: 4px;
+}
+#bars span {
+  flex: 1;
+  border-radius: 4px;
+  color: white;
+  text-align: center;
+  font: bold 12px monospace;
+  padding: 3px;
+  text-shadow: 1px 1px #012;
+}
+#stick,
+#act,
+#run {
+  position: absolute;
+  bottom: max(25px, env(safe-area-inset-bottom));
+  border-radius: 50%;
+  border: 2px solid #ffdf99ba;
+  background: #092341ab;
+  color: white;
+  text-shadow: 0 2px #082238;
+}
+#stick {
+  width: 126px;
+  height: 126px;
+  left: 17px;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 9px #fff2;
+}
+#stick i {
+  border-radius: 50%;
+  width: 54px;
+  height: 54px;
+  background: #e8e8d891;
+  border: 2px solid #fff9;
+}
+#act {
+  right: 18px;
+  width: 102px;
+  height: 102px;
+  font-size: 15px;
+  background: #174e63ed;
+  border: 3px solid #ffdd95;
+}
+#run {
+  right: 72px;
+  bottom: 144px;
+  width: 66px;
+  height: 66px;
+  padding: 3px;
+}
+.reverse #stick {
+  left: auto;
+  right: 17px;
+}
+.reverse #act {
+  right: auto;
+  left: 18px;
+}
+.reverse #run {
+  left: 72px;
+  right: auto;
+}
+@media (max-height: 490px) {
+  #stick {
+    width: 102px;
+    height: 102px;
+  }
+  #run {
+    right: 136px;
+    bottom: 30px;
+  }
+  .reverse #run {
+    left: 136px;
+  }
+  #act {
+    width: 86px;
+    height: 86px;
+  }
+}
+
+</style>
+<canvas id=game></canvas><div id=play hidden></div><div id=layer></div><div id=toast role=status></div>
+<script>
+'use strict';
+// 00.js
+const $ = (s) => document.querySelector(s),
+  screenCanvas = $("#game");
+let c = screenCanvas.getContext("2d"),
+  layer = $("#layer"),
+  play = $("#play");
+const split = (s) => s.split("|"),
+  pick = (a) => a[Math.floor(Math.random() * a.length)],
+  clamp = (v, a, b) => Math.max(a, Math.min(v, b)),
+  dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const rand = (n) => {
+  let z = Math.sin(n * 264.81 + 42) * 43758.55;
+  return z - Math.floor(z);
+};
+const factions = split(
+  "Free Corsairs|Maritime Authority|Contract Hunters|Liberation Front|Astral Nobility|Independent",
+);
+const ranks = [
+  "Deckhand|Corsair|Crew Officer|Captain|Notorious Captain|Fleet Commander|Sea Sovereign|Sovereign of the Oceans",
+  "Recruit|Seaman|Petty Officer|Ensign|Lieutenant|Commander|Captain|Commodore|Rear Admiral|Vice Admiral|High Admiral|Supreme Admiral",
+  "Freelance Hunter|Licensed Hunter|Veteran Hunter|Elite Hunter|Master Tracker|Legendary Hunter",
+  "Sympathizer|Recruit|Operative|Field Agent|Cell Commander|Regional Commander|High Commander|Liberation Leader",
+  "Scion|Trustee|Baron|Regent|High Chancellor",
+  "Drifter|Wayfarer|Pathfinder",
+].map(split);
+const levels = split("Story|Adventurer|Veteran|Ruthless|Legend");
+const stats = split(
+  "Strength|Speed|Agility|Endurance|Durability|Reflexes|Coordination|Intelligence|Perception|Discipline|Courage|Determination|Charisma|Tactics|Unarmed|Swordsmanship|Marksmanship|Navigation|Seamanship|Leadership|Medicine|Engineering|Stealth|Negotiation|Fruit mastery|Perception Willforce|Fortification Willforce|Dominion Willforce|Spiritual reserves",
+);
+const backgrounds = split(
+    "Fisher’s child|Street orphan|Merchant family|Former prisoner|Military household|Noble family|Shipwright’s apprentice|Wandering fighter|Island farmer|Criminal household",
+  ),
+  talents = [18, 2, 23, 4, 16, 12, 21, 14, 3, 22];
+const first = split(
+    "Mira|Orin|Tala|Kit|Cato|Sol|Ember|Renn|Sable|Inez|Hollis|Yuri|Nova|Bram|Dax|Viola",
+  ),
+  last = split(
+    "Voss|Keel|Tern|Sundry|Arbor|Vale|Gale|Silt|Ardent|Cloud|Morrow|Bell|Kestrel|Flint|Spire|Strand",
+  );
+let g = null,
+  t = 0,
+  W,
+  H,
+  draft,
+  actions = [],
+  timer,
+  opt = {
+    sound: 45,
+    music: 14,
+    detail: 1,
+    fps: 0,
+    motion: 1,
+    left: 0,
+    text: 0,
+  };
+const transient = new Map();
+function load(k) {
+  try {
+    return JSON.parse(transient.get(k) ?? localStorage.getItem("us01." + k));
+  } catch {
+    return null;
+  }
+}
+Object.assign(opt, load("options"));
+function write(k, v) {
+  try {
+    localStorage.setItem("us01." + k, JSON.stringify(v));
+    transient.delete(k);
+    return true;
+  } catch {
+    transient.set(k, JSON.stringify(v));
+    say("Temporary save only. Export before leaving.");
+    return false;
+  }
+}
+function say(s) {
+  $("#toast").textContent = s;
+  clearTimeout(timer);
+  timer = setTimeout(() => ($("#toast").textContent = ""), 2900);
+}
+const esc = (s) =>
+  String(s)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+function btn(s, fn, cls = "", disabled = false) {
+  return (
+    '<button class="' +
+    cls +
+    '" data-i="' +
+    (actions.push(fn) - 1) +
+    '" ' +
+    (disabled ? "disabled" : "") +
+    ">" +
+    s +
+    "</button>"
+  );
+}
+function grid(...a) {
+  return "<div class=grid>" + a.join("") + "</div>";
+}
+function select(label, a, n, fn) {
+  return (
+    "<label>" +
+    label +
+    '<select data-change="' +
+    (actions.push(fn) - 1) +
+    '">' +
+    a
+      .map(
+        (s, i) =>
+          "<option " +
+          (n === i ? "selected" : "") +
+          ' value="' +
+          i +
+          '">' +
+          s +
+          "</option>",
+      )
+      .join("") +
+    "</select></label>"
+  );
+}
+function input(label, s, fn, type = "text") {
+  return (
+    "<label>" +
+    label +
+    "<input maxlength=20 type=" +
+    type +
+    ' value="' +
+    esc(s) +
+    '" data-input="' +
+    (actions.push(fn) - 1) +
+    '"></label>'
+  );
+}
+layer.onclick = (e) => {
+  let b = e.target.closest("button");
+  if (b && !b.disabled) {
+    sound("tap");
+    actions[+b.dataset.i]();
+  }
+};
+layer.onchange = (e) => {
+  if (e.target.dataset.change != null)
+    actions[e.target.dataset.change](+e.target.value);
+};
+layer.oninput = (e) => {
+  if (e.target.dataset.input != null)
+    actions[e.target.dataset.input](e.target.value);
+};
+let back;
+function clearUI() {
+  actions = [];
+  layer.innerHTML = "";
+  play.hidden = true;
+  back = null;
+  window.stopMove?.();
+}
+function panel(title, render, close = resume, after) {
+  clearUI();
+  back = close;
+  layer.innerHTML =
+    "<article><header><h2>" +
+    title +
+    "</h2>" +
+    (close ? btn("×", close) : "") +
+    "</header>" +
+    render() +
+    "</article>";
+  after?.();
+}
+function home() {
+  clearUI();
+  g = null;
+  layer.innerHTML =
+    "<div id=home><div><div class=kicker>━ &nbsp; ✦ &nbsp; ━</div><h1><span>Uncharted</span>Sovereigns</h1></div><nav>" +
+    btn("Start New Journey", () => create(true), "gold") +
+    btn("Continue Journey", slots) +
+    btn("Settings", settings) +
+    "<div class=kicker>First tide • v0.1</div></nav></div>";
+}
+function resume() {
+  clearUI();
+  if (!g) return home();
+  if (g.dead) return slots();
+  if (g.naval) return naval();
+  if (g.battle) return fightUI();
+  play.hidden = false;
+  hud();
+  save();
+}
+function valid(v) {
+  try {
+    return (
+      v?.version === 1 &&
+      Array.isArray(v.stats) &&
+      v.stats.length === 29 &&
+      v.world?.length === 21 &&
+      v.known?.[v.island] >= 2 &&
+      typeof v.name === "string" &&
+      Number.isFinite(v.x) &&
+      Number.isFinite(v.y) &&
+      /^j[0-9]+$/.test(v.id) &&
+      v.world.every(
+        (p, i) =>
+          p.i === i &&
+          p.name === isles[i][0] &&
+          Number.isFinite(p.x) &&
+          Number.isFinite(p.y) &&
+          p.npcs.length === 3 &&
+          Array.isArray(p.visited),
+      ) &&
+      [
+        "crew",
+        "bag",
+        "marks",
+        "routes",
+        "cargo",
+        "news",
+        "up",
+        "styles",
+        "events",
+        "rep",
+      ].every((k) => Array.isArray(v[k])) &&
+      v.stats.every(Number.isFinite) &&
+      v.faction in ranks &&
+      !!rank(v) &&
+      v.fruit >= -1 &&
+      v.fruit < 18 &&
+      Object.keys(v.known).every((k) => v.world[k]) &&
+      !/[<>]/.test(
+        JSON.stringify(v, (k, x) =>
+          ["first", "last", "name", "title", "boat", "text"].includes(k) &&
+          typeof x === "string"
+            ? ""
+            : x,
+        ),
+      )
+    );
+  } catch {
+    return false;
+  }
+}
+function save() {
+  if (!g) return;
+  g.updated = Date.now();
+  let k = g.id,
+    prev = load(k);
+  if (valid(prev)) write(k + ".old", prev);
+  write(k, g);
+}
+function storageKeys() {
+  let keys = [...transient.keys()].map((k) => "us01." + k);
+  try {
+    keys.push(...Object.keys(localStorage));
+  } catch {}
+  return new Set(keys);
+}
+function records() {
+  let a = [];
+  try {
+    for (let k of storageKeys())
+      if (/^us01\.j\d+$/.test(k)) {
+        let id = k.slice(5),
+          v = load(id);
+        if (!valid(v)) v = load(id + ".old");
+        if (valid(v)) a.push(v);
+      }
+  } catch {}
+  return a.sort((a, b) => b.updated - a.updated);
+}
+const rating = (v) => Math.round(v.stats.reduce((a, b) => a + b, 0) / 24),
+  rank = (v) => ranks[v.faction][v.rank],
+  place = (v) => (v.sea ? "Open sea" : v.world[v.island].name);
+function slots() {
+  let list = records();
+  panel(
+    "Journeys",
+    () =>
+      list
+        .map(
+          (v, i) =>
+            '<section><div class=row><canvas width=32 height=32 style="width:72px" id=p' +
+            i +
+            "></canvas><div><b>" +
+            esc(v.name) +
+            " · " +
+            v.age +
+            "</b><br>" +
+            factions[v.faction] +
+            " · " +
+            rank(v) +
+            "<br>" +
+            place(v) +
+            " · Power " +
+            rating(v) +
+            "</div></div><small>Day " +
+            day(v) +
+            " · Bounty " +
+            v.bounty +
+            " · " +
+            new Date(v.updated).toLocaleString() +
+            "</small>" +
+            grid(
+              btn(
+                v.dead ? "Fallen" : "Continue",
+                () => {
+                  g = v;
+                  g.crew = g.crew.map((n) => {
+                    let match = g.world[n.home]?.npcs[1];
+                    return match ? Object.assign(match, n) : n;
+                  });
+                  resume();
+                },
+                "gold",
+                v.dead,
+              ),
+              btn(
+                "Delete",
+                () => {
+                  if (confirm("Permanently delete " + v.name + "?")) {
+                    for (let k of ["", ".old"]) {
+                      transient.delete(v.id + k);
+                      try {
+                        localStorage.removeItem("us01." + v.id + k);
+                      } catch {}
+                    }
+                    slots();
+                  }
+                },
+                "bad",
+              ),
+            ) +
+            "</section>",
+        )
+        .join("") ||
+      "<p>No voyages yet. Start a new journey to fill your first chart.</p>",
+    home,
+    () => list.forEach((v, i) => portrait($("#p" + i), v)),
+  );
+}
+function settings() {
+  panel(
+    "Settings",
+    () =>
+      grid(
+        ...["sound", "music"].map((k) =>
+          input(
+            k === "music" ? "Music" : "Effects",
+            opt[k],
+            (v) => {
+              opt[k] = +v;
+              write("options", opt);
+            },
+            "range",
+          ),
+        ),
+        ...["detail", "fps", "motion", "left", "text"].map((k, i) =>
+          select(
+            ["Graphics", "Performance", "Animation", "Controls", "Text"][i],
+            [
+              ["Simple", "Detailed"],
+              ["60 fps", "30 fps"],
+              ["Reduced", "Full"],
+              ["Right action", "Left action"],
+              ["Default", "Large"],
+            ][i],
+            opt[k],
+            (v) => {
+              opt[k] = v;
+              write("options", opt);
+              apply();
+            },
+          ),
+        ),
+      ) +
+      "<p>Rotate your device for landscape or portrait. Dialogue appears instantly.</p>" +
+      btn("Export all journeys", () => {
+        if (g) save();
+        let a = document.createElement("a");
+        a.href = URL.createObjectURL(
+          new Blob([JSON.stringify(records())], { type: "application/json" }),
+        );
+        a.download = "voyages.json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      }) +
+      '<p>Restore as separate copies from your own backup</p><input id=restore type=file accept=".json"><small>Music • Beethoven, Symphony 9, finale theme (Schott, 1826), adapted for synthesizer.</small>',
+    g ? resume : home,
+    () =>
+      ($("#restore").onchange = async (e) => {
+        try {
+          let a = JSON.parse(await e.target.files[0].text());
+          if (
+            !Array.isArray(a) ||
+            a.length > 100 ||
+            !a.every(valid) ||
+            a.some((v) => /[<>]/.test(JSON.stringify(v)))
+          )
+            throw Error();
+          a.forEach((v, i) => write((v.id = "j" + Date.now() + i), v));
+          say("Restored " + a.length + " journeys");
+        } catch {
+          say("Invalid or incompatible backup");
+        }
+      }),
+  );
+}
+function apply() {
+  document.body.style.fontSize = opt.text ? "18px" : "16px";
+  play.className = opt.left ? "reverse" : "";
+}
+const colors = [
+    "#ee6546",
+    "#52bddd",
+    "#ecab41",
+    "#3fc596",
+    "#ba8bf6",
+    "#f9e8bc",
+  ],
+  skins = ["#ffe0ba", "#eeae77", "#c37b55", "#935134", "#633323"],
+  hair = ["#352335", "#753728", "#f4bb53", "#e4e0ce", "#347483", "#da4d53"];
+const looks = {
+  Skin: split("Ivory|Honey|Amber|Chestnut|Umber"),
+  Hair: split("Crop|Braid|Spikes|Bun|Shaved"),
+  Tint: split("Raven|Auburn|Gold|Silver|Sea|Rose"),
+  Eyes: split("Hazel|Blue|Green"),
+  Build: split("Lean|Broad|Stocky"),
+  Beard: split("None|Goatee|Full"),
+  Scar: split("None|Cheek|Brow"),
+  Coat: split("Red|Blue|Gold|Green|Violet|Pearl"),
+  Gear: split("None|Headband|Earring|Patch"),
+  Ink: split("None|Bands|Cross"),
+  Face: split("Soft|Square|Narrow"),
+};
+function randomize() {
+  for (let k in looks) draft[k] = Math.floor(Math.random() * looks[k].length);
+}
+function create(fresh = false) {
+  if (fresh) {
+    draft = {
+      first: pick(first),
+      last: pick(last),
+      gender: 0,
+      age: 19,
+      height: 175,
+      weight: 72,
+      faction: 0,
+      origin: 0,
+      bg: 0,
+      trait: 0,
+      goal: 0,
+      d: 1,
+      iron: 0,
+    };
+    randomize();
+    draft.Coat = 0;
+  }
+  let v = draft,
+    field = (k, label, a) =>
+      select(label, a, v[k], (n) => {
+        v[k] = n;
+        if (k === "faction") {
+          v.origin = n;
+          v.Coat = n;
+          create();
+        } else preview();
+      });
+  panel(
+    "New journey",
+    () =>
+      "<div id=preview><canvas width=32 height=32></canvas><div></div></div>" +
+      grid(
+        input("First name", v.first, (x) => (v.first = x.replace(/[<>]/g, ""))),
+        input("Surname", v.last, (x) => (v.last = x.replace(/[<>]/g, ""))),
+        btn("Roll name", () => {
+          v.first = pick(first);
+          v.last = pick(last);
+          create();
+        }),
+        btn("Roll character", () => {
+          create(true);
+          for (let k of ["bg", "trait", "goal", "faction"])
+            draft[k] = Math.floor(
+              Math.random() * (k === "bg" ? 10 : k === "trait" ? 3 : 5),
+            );
+          draft.origin = draft.faction;
+          create();
+        }),
+        field("faction", "Allegiance", factions.slice(0, 5)),
+        field(
+          "origin",
+          "Home port",
+          isles.slice(0, 5).map((a) => a[0]),
+        ),
+        field("bg", "Background", backgrounds),
+        field("trait", "Personality", [
+          "Bold • −defense",
+          "Careful • −speed",
+          "Charming • −power",
+        ]),
+        field("goal", "Ambition", [
+          "Rule the seas",
+          "Keep the peace",
+          "Amass wealth",
+          "Free the ports",
+          "Chart the world",
+        ]),
+        field("gender", "Gender", ["Woman", "Man", "Nonbinary"]),
+        ...["age", "height", "weight"].map((k, i) =>
+          input(
+            ["Age 18–65", "Height • cm", "Weight • kg"][i],
+            v[k],
+            (n) =>
+              (v[k] = clamp(
+                Math.round(+n),
+                [18, 135, 40][i],
+                [65, 220, 180][i],
+              )),
+            "number",
+          ),
+        ),
+      ) +
+      "<h3>Appearance</h3>" +
+      btn("Randomize look", () => {
+        randomize();
+        preview();
+        create();
+      }) +
+      grid(...Object.keys(looks).map((k) => field(k, k, looks[k]))) +
+      grid(
+        field("d", "Difficulty", levels),
+        field("iron", "Iron Journey", ["Off", "Permanent death"]),
+      ) +
+      btn(
+        "Begin journey",
+        () => {
+          if (
+            v.iron &&
+            !confirm("Losing a battle or sinking ends this journey. Continue?")
+          )
+            return;
+          g = start(v);
+          resume();
+          guide();
+        },
+        "gold",
+      ),
+    home,
+    preview,
+  );
+}
+function preview() {
+  portrait($("#preview canvas"), draft);
+  $("#preview div").innerHTML =
+    "<b>" +
+    ranks[draft.faction][0] +
+    " • " +
+    money(draft) +
+    " Cr</b><br><small>" +
+    backgrounds[draft.bg] +
+    "<br>+6 " +
+    stats[talents[draft.bg]] +
+    "</small>";
+}
+function money(v) {
+  return (
+    [120, 160, 145, 110, 520][v.faction] +
+    [15, 0, 95, 5, 45, 140, 25, 0, 20, 60][v.bg] +
+    (1 - v.d) * 20
+  );
+}
+const day = (v) => Math.floor(v.time / 24) + 1;
+function start(v) {
+  let seed = Math.floor(Math.random() * 1e6),
+    i = v.origin,
+    world = generate(seed);
+  let a = {
+    ...v,
+    name: (v.first + " " + v.last).trim() || "Unknown",
+    version: 1,
+    id: "j" + Date.now(),
+    seed,
+    world,
+    island: i,
+    known: { [i]: 2 },
+    x: 0,
+    y: 0,
+    time: 8,
+    gold: money(v),
+    bounty: 0,
+    rank: 0,
+    hp: 100,
+    sp: 100,
+    ki: 60,
+    stats: stats.map((s, j) =>
+      j === 28 ? 10 : j >= 24 ? 0 : 6 + Math.floor(rand(seed + j) * 6),
+    ),
+    potential: rand(seed + 77),
+    dominant: rand(seed + 78) < 0.06 + 0.05 * !v.trait + 0.05 * !v.goal,
+  };
+  a.stats[talents[v.bg]] += 6;
+  a.stats[[10, 8, 12][v.trait]] += 4;
+  a.stats[[4, 1, 0][v.trait]] -= 2;
+  return initWorld(a);
+}
+
+// 01art.js
+let ink = "#101c32";
+function box(x, y, w, h, color) {
+  c.fillStyle = color;
+  c.fillRect(Math.floor(x), Math.floor(y), Math.ceil(w), Math.ceil(h));
+}
+function oval(x, y, w, h, col) {
+  for (let i = -h; i <= h; i++) {
+    let d = Math.round(w * Math.sqrt(1 - (i * i) / (h * h)));
+    box(x - d, y + i, 2 * d + 1, 1, col);
+  }
+}
+function line(x, y, X, Y, col, n = 1) {
+  let l = Math.max(1, Math.ceil(Math.max(Math.abs(X - x), Math.abs(Y - y))));
+  for (let i = 0; i <= l; i++)
+    box(x + ((X - x) * i) / l, y + ((Y - y) * i) / l, n, n, col);
+}
+function label(x, y, s, col = "#ffefbc") {
+  c.font = "bold 9px monospace";
+  c.textAlign = "center";
+  c.fillStyle = ink;
+  c.fillText(s, x + 1, y + 1);
+  c.fillStyle = col;
+  c.fillText(s, x, y);
+}
+function sprite(x, y, v, walk = 0, dir = 0, ctx = c) {
+  let a = skins[v.Skin],
+    b = hair[v.Tint],
+    coat = colors[v.Coat],
+    w = [5, 7, 6][v.Build],
+    head = [6, 7, 5][v.Face],
+    f = Math.round(walk * 2);
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+  if (dir === -1) ctx.scale(-1, 1);
+  function r(x, y, w, h, z) {
+    ctx.fillStyle = z;
+    ctx.fillRect(x, y, w, h);
+  }
+  if (v.form === 2) {
+    let col = [
+      "#abb6c0",
+      "#f7ad3c",
+      "#798595",
+      "#654089",
+      "#985738",
+      "#21af72",
+    ][v.fruit - 6];
+    r(-10, -12, 19, 10, ink);
+    r(-9, -11, 17, 7, col);
+    r(3, -16, 8, 11, ink);
+    r(4, -15, 6, 8, col);
+    r(7, -12, 2, 2, "#fff");
+    r(-9, -4, 4, 4 + f, ink);
+    r(3, -4, 4, 4 - f, ink);
+    r(-14, -13, 6, 3, col);
+    r(6, -19, 2, 5, col);
+    ctx.restore();
+    return;
+  }
+  r(-5, -7 - f, 4, 7, ink);
+  r(1, -7 + f, 4, 7, ink);
+  r(-4, -6 - f, 3, 4, "#72524b");
+  r(1, -6 + f, 3, 4, "#654345");
+  if (f) ctx.translate(0, -1);
+  r(-w - 1, -15, w * 2 + 2, 10, ink);
+  r(-w, -14, w * 2, 7, coat);
+  r(-2, -14, 4, 7, "#fff1c2");
+  r(-w, -8, w * 2, 2, "#623738");
+  r(-1, -8, 3, 2, "#ffd069");
+  for (let i of [-1, 1]) {
+    r(i * w - 2, -13 + f * i, 4, 7, ink);
+    r(i * w - 1, -12 + f * i, 2, 5, a);
+    if (v.Ink) r(i * w - 1, -11 + f * i, 2, v.Ink, ink);
+  }
+  r(-head - 1, -26, 2 * head + 2, 12, ink);
+  r(-head, -25, head * 2, 11, a);
+  r(-head, -16, head * 2, 2, "#63302255");
+  r(-4, -14, 8, 1, a);
+  if (v.Beard) r(-2 * v.Beard, -15, 4 * v.Beard, 3, b);
+  if (dir !== 2) {
+    for (let i of [-3, 2]) {
+      r(i + Math.abs(dir), -21, 2, 3, ink);
+      r(
+        i + Math.abs(dir),
+        -19,
+        2,
+        1,
+        ["#452515", "#2866ac", "#288869"][v.Eyes],
+      );
+    }
+    if (v.Scar) r(-4, v.Scar === 1 ? -18 : -23, 1, 3, "#ac4536");
+    r(0, -16, 2, 1, "#a35441");
+  }
+  if (v.Hair !== 4) {
+    r(-head, -27, 2 * head, 5, b);
+    r(-head, -24, 3, 6, b);
+    r(head - 2, -24, 2, 5, b);
+    r(-4, -25, 6, 1, "#ffffff55");
+    r(-3, -23, 4, 2, b);
+    if (v.Hair === 1) r(-7, -20, 3, 12, b);
+    if (v.Hair === 2) for (let i = -6; i < 6; i += 4) r(i, -29, 2, 4, b);
+    if (v.Hair === 3) r(-4, -30, 8, 4, b);
+    if (dir === 2) r(-head, -23, head * 2, 8, b);
+  }
+  if (v.Gear === 1) r(-7, -24, 14, 2, coat);
+  if (v.Gear === 2) r(-7, -17, 2, 3, "#ffe277");
+  if (v.Gear === 3) r(-5, -21, 5, 4, ink);
+  if (v.form === 1) for (let i of [-7, 4]) r(i, -30, 3, 7, "#c59b68");
+  ctx.restore();
+}
+function portrait(el, v) {
+  let p = el.getContext("2d");
+  p.fillStyle = "#326473";
+  p.fillRect(0, 0, 32, 32);
+  sprite(16, 31, v, 0, 0, p);
+}
+function vessel(
+  x,
+  y,
+  k = 1,
+  sail = "#fff1ce",
+  hull = "#914133",
+  flag = "#ed5637",
+) {
+  c.save();
+  c.translate(Math.floor(x), Math.floor(y));
+  c.scale(k, k);
+  for (let i = 0; i < 7; i++) {
+    box(-17 + i, -7 + i, 33 - i * 2, 1, ink);
+    if (i < 5) box(-16 + i, -6 + i, 31 - i * 2, 1, i === 0 ? "#ffc168" : hull);
+  }
+  for (let i = -10; i <= 9; i += 5) box(i, -4, 2, 2, ink);
+  box(-2, -36, 2, 30, "#643539");
+  box(9, -25, 1, 18, ink);
+  line(-17, -7, -2, -31, ink);
+  line(17, -8, 9, -25, ink);
+  for (let i = 0; i < 20; i++) {
+    let d = Math.round(Math.sin(i / 7) * 3);
+    box(-10 - d, -30 + i, 16 + d, 1, i % 9 === 0 ? "#cc9665" : sail);
+    box(-10 - d, -30 + i, 3, 1, "#9a60454a");
+    if (i > 6) box(8, -30 + i, i / 2, 1, sail);
+  }
+  box(-2, -36, 9, 3, flag);
+  box(6, -35, 4, 2, flag);
+  line(-5, -21, -2, -24, flag);
+  line(-5, -21, -2, -18, flag);
+  line(-2, -24, 1, -21, flag);
+  line(-2, -18, 1, -21, flag);
+  c.restore();
+}
+function title() {
+  let h = Math.floor(H * 0.54),
+    x = Math.floor(W * 0.59);
+  let gr = c.createLinearGradient(0, 0, 0, H);
+  [
+    "#162f58",
+    "#506795",
+    "#bf7994",
+    "#ff986f",
+    "#ffdc8f",
+    "#5294a2",
+    "#226183",
+    "#164165",
+    "#0c253d",
+    "#06192a",
+  ].forEach((col, i) =>
+    gr.addColorStop(
+      [0, 0.2, 0.35, 0.46, 0.539, 0.54, 0.59, 0.67, 0.82, 1][i],
+      col,
+    ),
+  );
+  box(0, 0, W, H, gr);
+  for (let i = 0; i < 85; i++)
+    box(rand(i) * W, rand(i + 8) * h * 0.72, 1, 1, "#ffedc9");
+  oval(x, h - 15, 26, 26, "#ffe9a333");
+  oval(x, h - 15, 21, 21, "#fff4b5");
+  for (let i = 0; i < 28; i++) {
+    let a = ((rand(i + 60) * (W + 120) + t * 2) % (W + 120)) - 60,
+      b = h * (0.55 + rand(i + 9) * 0.44);
+    for (let j = 0; j < 6; j++) {
+      let d = rand(i * 10 + j) * 9;
+      oval(a + j * 7, b - d, 11, Math.ceil(d + 1), "#ffbf87");
+      oval(a + j * 7, b - d - 2, 10, Math.ceil(d), "#be7890");
+    }
+  }
+  for (let j = 0; j < 3; j++)
+    for (let i = 0; i < W; i++) {
+      let y =
+        h -
+        (Math.sin(i * 0.06 + j * 9) + 1.2) *
+          (8 + j * 3) *
+          Math.pow((Math.abs(x - i) / W) * 2, 2) -
+        rand(i) * 3;
+      box(i, y, 1, h - y + 1, ["#a77084", "#70577a", "#474570"][j]);
+    }
+  for (let i = 0; i < 430; i++) {
+    let a = rand(i) * W,
+      b = rand(i + 42) * (H - h),
+      d = Math.sin(t * 2 + i) * 3;
+    box(
+      a + d,
+      h + b,
+      rand(i + 23) * 11 + 1,
+      1,
+      Math.abs(a - x) < 12 + rand(i + 11) * b * 0.65 && b < H * 0.19
+        ? "#ffd695aa"
+        : "#88d9e440",
+    );
+  }
+  let l = Math.round(W * 0.16);
+  for (let i = 0; i < 38; i++)
+    box(
+      l - 5 - i * 0.08,
+      h - 62 + i,
+      10 + i * 0.16,
+      1,
+      i % 16 < 8 ? "#fff2bc" : "#cf5252",
+    );
+  box(l - 8, h - 65, 16, 3, ink);
+  box(l - 5, h - 74, 10, 10, ink);
+  box(l - 3, h - 72, 6, 6, "#ffeb8a");
+  for (let i = 0; i < 7; i++) box(l - i, h - 80 + i, i * 2 + 1, 1, ink);
+  for (let i = 0; i < l + 33; i++) {
+    let y = h - 27 + Math.abs(i - l) * 0.94 + rand(i) * 4;
+    box(i, y, 1, Math.max(0, h + 7 - y), "#192b48");
+  }
+  vessel(
+    W * 0.5 + Math.sin(t * 0.12) * W * 0.12,
+    h + H * 0.084 + Math.sin(t * 2),
+    Math.min(2, H / 185),
+  );
+  for (let i = 0; i < 6; i++) {
+    let a = (i * 15 + t * 5) % W,
+      b = h * 0.71 + Math.sin(i * 33) * 9;
+    for (let j of [-1, 1])
+      line(a, b, a + j * 3, b - 2 * Math.sin(t * 4 + i), ink);
+  }
+}
+
+// 02world.js
+const regions = split(
+  "Eastern Drift|Northern Reach|Southern Expanse|Western Tide|Equatorial Passage|Abyssal Frontier|Silent Expanse",
+);
+const isles = [
+  ["Ternhaven", 0, 4, 2, "Orchard", "Bell of the Lost", 0],
+  ["Saltwatch", 0, 4, 1, "Fort", "North Battery", 1],
+  ["Copper Quay", 0, 5, 2, "Port", "Brass Steps", 2],
+  ["Fernhook", 2, 4, 3, "Forest", "Root Cathedral", 3],
+  ["Lumen Court", 2, 5, 3, "Palace", "Glass Throne", 4],
+  ["Morrow Key", 2, 3, 3, "Tropic", "Giant Nest", 0],
+  ["Rimegate", 1, 3, 0, "Snow", "Ice Vault", 1],
+  ["Tinwhistle", 1, 4, 0, "Foundry", "Sunken Mill", 4],
+  ["Skall", 1, 2, 0, "Snow", "Whale Arch", 1],
+  ["Cutpurse", 3, 1, 2, "Port", "Thieves’ Well", 0],
+  ["Saffron Wall", 3, 1, 3, "Desert", "Dust Oracle", 4],
+  ["Mothlight", 3, 2, 3, "Forest", "Glow Gardens", 3],
+  ["Glassjaw", 4, 3, 2, "Volcano", "Fire Mouth", 2],
+  ["Crownrift", 4, 2, 2, "Ruins", "Broken Crown", 3],
+  ["Silk Spire", 4, 3, 1, "Floating", "Cloud Gate", 4],
+  ["Dreadvault", 5, 0, 1, "Fort", "Black Beacon", 0],
+  ["Last Coal", 5, 0, 2, "Volcano", "Ash Throne", 0],
+  ["Widow Reef", 5, 0, 3, "Ruins", "Hollow Idol", 5],
+  ["Whisper Shoal", 6, 1, 0, "Desert", "Drowned Library", 5],
+  ["Pearl Loom", 6, 1, 1, "Floating", "Sky Pier", 2],
+  ["Blue Ossuary", 6, 2, 1, "Ruins", "Bone Choir", 5],
+];
+const roles = split(
+  "First Mate|Navigator|Shipwright|Doctor|Cook|Gunner|Scout|Combat specialist|Quartermaster",
+);
+const goods = split("Tea|Salt|Silk|Iron|Spice|Pearls");
+function generate(seed) {
+  let order = Array.from({ length: 21 }, (_, i) => i).sort(
+    (a, b) => rand(seed + a) - rand(seed + b),
+  );
+  return isles.map(([name, r, x, y, climate, relic, owner], i) => {
+    let R = (n) => Math.floor(rand(seed + i * 123 + n) * 10000),
+      npc = (j) => ({
+        name: first[R(3 + j) % 16] + " " + last[R(9 + j) % 16],
+        age: 18 + (R(j + 15) % 38),
+        role: R(j + 26) % 9,
+        style: R(j + 34) % 8,
+        Coat: j === 2 ? 0 : owner,
+        Skin: R(j + 40) % 5,
+        Hair: R(j + 50) % 5,
+        Tint: R(j + 60) % 6,
+        Eyes: j,
+        Build: j,
+        Beard: j,
+        Face: j,
+        Gear: j,
+        Scar: 0,
+        Ink: 0,
+        loyal: 65,
+        fruit: -1,
+        xp: 0,
+      });
+    return {
+      name,
+      r,
+      x: 180 + x * 360 + (R(1) % 101) - 50,
+      y: 180 + y * 360 + (R(2) % 101) - 50,
+      climate,
+      relic,
+      owner,
+      i,
+      npcs: [npc(0), npc(1), npc(2)],
+      danger: i < 5 ? 1 + (i % 2) : 2 + r * 2,
+      price: 85 + (R(5) % 35),
+      crop: R(6) % 6,
+      pop: owner === 5 ? 0 : 600 + R(7),
+      fruit: order.indexOf(i) < 18 ? order.indexOf(i) : -1,
+      chest: R(8) % 2,
+      wins: 0,
+      visited: [],
+      stock: 0,
+    };
+  });
+}
+function initWorld(v) {
+  return Object.assign(v, {
+    x: 0,
+    y: 30,
+    sea: false,
+    room: "",
+    rep: [0, 0, 0, 0, 0, 0, 0, 0],
+    merit: 0,
+    crew: [],
+    fruit: -1,
+    form: 0,
+    bag: [],
+    cargo: Array(6).fill(0),
+    food: 24,
+    water: 24,
+    med: 2,
+    ammo: 8,
+    wood: 3,
+    weapon: 0,
+    gun: false,
+    ship: v.faction === 4 ? 2 : v.faction === 1 ? 1 : 0,
+    hull: 100,
+    boat: "Daybreak",
+    paint: 0,
+    sail: 5,
+    flag: v.faction,
+    up: Array(8).fill(0),
+    routes: [],
+    rumors: {},
+    marks: [],
+    news: [],
+    events: [],
+    injury: 0,
+    styles: Array(9).fill(0),
+    style: 0,
+    read: [],
+    cache: 0,
+    encounters: 0,
+    daysPaid: 0,
+  });
+}
+const port = () => g.world[g.island],
+  has = (i) => g.crew.some((n) => n.role === i && !n.hurt),
+  here = () => (g.sea ? g : port());
+
+// 03land.js
+play.innerHTML =
+  "<div id=status><div id=vitals></div><canvas width=72 height=72 id=mini></canvas><button id=map>Chart</button><button id=menu>Menu</button></div><div id=stick><i></i></div><button id=run>Walk</button><button id=act>Look</button>";
+let keys = {},
+  stick = [0, 0],
+  fast = false,
+  dir = 0,
+  walking = false,
+  lastHud = "",
+  land,
+  landKey = "",
+  trees = [],
+  steps = 0;
+function stopMove() {
+  keys = {};
+  stick = [0, 0];
+  walking = false;
+  $("#stick i").style.transform = "";
+}
+const pad = $("#stick");
+function drag(e) {
+  let r = pad.getBoundingClientRect(),
+    a = e.clientX - r.x - r.width / 2,
+    b = e.clientY - r.y - r.height / 2,
+    d = Math.max(34, Math.hypot(a, b));
+  stick = [a / d, b / d];
+  $("#stick i").style.transform =
+    "translate(" + (a / d) * 32 + "px," + (b / d) * 32 + "px)";
+}
+pad.onpointerdown = (e) => {
+  pad.setPointerCapture(e.pointerId);
+  drag(e);
+};
+pad.onpointermove = (e) => {
+  if (pad.hasPointerCapture(e.pointerId)) drag(e);
+};
+pad.onlostpointercapture = stopMove;
+addEventListener("blur", stopMove);
+$("#run").onclick = () => {
+  if (g?.sea) return inventory();
+  fast = !fast;
+  $("#run").textContent = fast ? "Sprint" : "Walk";
+};
+$("#menu").onclick = () => menu();
+$("#map").onclick = () => chart();
+$("#act").onclick = () => interact();
+onkeydown = (e) => {
+  if (e.target.matches("input,select")) return;
+  let k = e.key.toLowerCase();
+  if (k === "escape" && back) {
+    back();
+    return;
+  }
+  if (play.hidden) return;
+  keys[k] = true;
+  if (e.repeat) return;
+  if (k === "e" || k === " ") {
+    e.preventDefault();
+    interact();
+  }
+  if (k === "m") chart();
+  if (k === "q") menu();
+  if (k === "shift") $("#run").click();
+};
+onkeyup = (e) => (keys[e.key.toLowerCase()] = false);
+const point = (x, y, name, type = "place", n = 0) => ({ x, y, name, type, n });
+function locations() {
+  let p = port(),
+    flip = p.i % 2 ? -1 : 1;
+  if (g.room)
+    return [
+      point(0, 48, "Exit"),
+      point(0, -12, g.room === "Grotto" ? "Relic" : g.room, "service"),
+    ];
+  let a = [
+    point(-62 * flip, -26, "Market"),
+    point(62 * flip, -26, "Academy"),
+    point(0, -104, "Hall"),
+    point(120 * flip, 66, "Grotto"),
+    point(0, 153, "Dock"),
+    point(-119 * flip, 60, "Gather"),
+    point(p.chest ? 86 : -86, -112, "Chest"),
+    point(0, 80, "Board"),
+  ];
+  ["Sailor", "Hire", "Duel"].forEach((s, j) => {
+    let q = point(
+      [-36, 37, 114][j] + 10 * Math.sin(g.time + j),
+      [26, 39, -49][j] + 8 * Math.cos(g.time + j),
+      s,
+      "npc",
+      j,
+    );
+    if (!p.npcs[j].hired && (j !== 2 || !p.cool || g.time >= p.cool)) a.push(q);
+  });
+  return a;
+}
+function nearby() {
+  if (g.sea) return seaNear();
+  return locations()
+    .filter((o) => dist(o, g) <= 25)
+    .sort((a, b) => dist(a, g) - dist(b, g))[0];
+}
+function can(x, y) {
+  if (g.room)
+    return (
+      Math.abs(x) < 72 && y < 54 && y > -32 && !(Math.abs(x) < 23 && y < -13)
+    );
+  if (!(
+    (x / 170) ** 2 + (y / 144) ** 2 < 1 ||
+    (Math.abs(x) < 14 && y >= 130 && y <= 160)
+  ))
+    return false;
+  for (let p of locations().slice(0, 4))
+    if (Math.abs(x - p.x) < 30 && y < p.y - 2 && y > p.y - 45) return false;
+  return !trees.some((o) => Math.hypot(o.x - x, o.y - y) < 8);
+}
+function interact() {
+  if (play.hidden) return;
+  let o = nearby();
+  sound("tap");
+  if (g.sea) return oceanAction(o);
+  if (!o) return say("Walk closer to a sign, person or door.");
+  if (o.name === "Exit") {
+    Object.assign(g, g.outside, { room: "" });
+    return resume();
+  }
+  if (o.type === "service") return service(o.name);
+  if (o.type === "npc") return talk(o.n);
+  if (["Grotto", "Academy", "Hall", "Market"].includes(o.name)) {
+    g.outside = { x: o.x, y: o.y + 7 };
+    g.room = o.name;
+    g.x = 0;
+    g.y = 34;
+    if (!port().visited.includes(o.name)) port().visited.push(o.name);
+    if (port().visited.length === 4) g.known[g.island] = 3;
+    return resume();
+  }
+  service(o.name);
+}
+function hud() {
+  let runText = g.sea ? "Stores" : fast ? "Sprint" : "Walk";
+  if ($("#run").textContent !== runText) $("#run").textContent = runText;
+  let name = nearby()?.name || (g.sea ? "At sea" : "Look"),
+    d = Math.floor(g.time % 24),
+    goal = g.task?.title || (!g.sea && !g.room ? "Dock ↓  •  Hall ↑" : "");
+  let s =
+    "<div class=row><b>" +
+    esc(g.room || place(g)) +
+    "</b>" +
+    g.gold +
+    " Cr</div><div id=bars>" +
+    [g.hp, g.sp, g.ki]
+      .map(
+        (v, i) =>
+          '<span style="background:linear-gradient(90deg,' +
+          ["#b84249", "#248660", "#386bc4"][i] +
+          " " +
+          v +
+          '%,#122235 0)">' +
+          ["HP", "ST", "WF"][i] +
+          " " +
+          Math.floor(v) +
+          "</span>",
+      )
+      .join("") +
+    "</div>Day " +
+    day(g) +
+    " · " +
+    d +
+    ":00 · " +
+    (g.sea ? weather() + " • Hull " + g.hull : esc(goal));
+  if (s !== lastHud) {
+    $("#vitals").innerHTML = s;
+    lastHud = s;
+  }
+  if ($("#act").textContent !== name) $("#act").textContent = name;
+  if (typeof mini === "function") mini();
+}
+function move(dt) {
+  let a =
+      stick[0] +
+      +(keys.d || keys.arrowright || 0) -
+      (keys.a || keys.arrowleft || 0),
+    b =
+      stick[1] +
+      +(keys.s || keys.arrowdown || 0) -
+      (keys.w || keys.arrowup || 0),
+    d = Math.hypot(a, b);
+  walking = d > 0.12;
+  if (!walking) return;
+  a /= d;
+  b /= d;
+  dir = Math.abs(a) > Math.abs(b) ? Math.sign(a) : b < 0 ? 2 : 0;
+  if (g.sea) return sail(a, b, dt);
+  let sprint = fast && g.sp > 1,
+    step =
+      dt *
+      (sprint ? 91 : 56) *
+      (1 + g.stats[1] / 140) *
+      (g.injury ? 0.8 : 1) *
+      (g.form ? 1.22 : 1);
+  if (can(g.x + step * a, g.y)) g.x += step * a;
+  if (can(g.x, g.y + step * b)) g.y += step * b;
+  if (sprint) g.sp -= dt * 1.6;
+  steps += step;
+  if (steps > 20) {
+    steps = 0;
+    sound("step");
+  }
+  advance(dt * 0.18);
+}
+function water(x = 0, y = 0) {
+  box(0, 0, W, H, "#17638b");
+  for (let i = 0; i < (opt.detail ? 320 : 110); i++) {
+    let a = (((rand(i) * W - x + t * 4) % W) + W) % W,
+      b = (((rand(i + 9) * H - y) % H) + H) % H;
+    box(a, b, rand(i + 80) * 9 + 1, 2, "#207ca0");
+    if (Math.sin(i + t * 2) > 0.55) box(a + 3, b, 5, 1, "#80d7d7");
+  }
+}
+function tree(x, y, snow) {
+  oval(x, y, 12, 4, "#1b594a77");
+  box(x - 3, y - 17, 6, 17, "#684337");
+  box(x - 2, y - 14, 2, 12, "#c8884b");
+  for (let [a, b, r] of [
+    [0, -19, 14],
+    [-8, -15, 9],
+    [9, -17, 8],
+    [0, -27, 10],
+  ]) {
+    oval(x + a, y + b, r, r - 1, "#164649");
+    oval(x + a, y + b - 2, r - 1, r - 2, snow ? "#aad2e1" : "#247458");
+    oval(x + a - 2, y + b - 5, r - 4, r - 5, snow ? "#f6ffff" : "#59a653");
+    box(x + a - 4, y + b - 8, 4, 2, snow ? "white" : "#b3d968");
+  }
+}
+function house(o, index, p) {
+  let { x, y, name } = o,
+    roof = colors[(p.i + index) % 6],
+    dark = "#57323a";
+  oval(x, y - 2, 34, 6, "#304c4466");
+  if (index === 3) {
+    oval(x, y - 14, 27, 20, "#354054");
+    oval(x - 5, y - 19, 19, 16, "#687182");
+    oval(x, y - 9, 12, 13, ink);
+    box(x - 12, y - 10, 25, 11, ink);
+  } else {
+    box(x - 26, y - 36, 52, 36, dark);
+    box(x - 24, y - 32, 48, 29, "#ffdb97");
+    for (let i = -21; i <= 21; i += 21)
+      box(x + i - 2, y - 29, 4, 28, "#905139");
+    for (let i of [-16, 16]) {
+      box(x + i - 5, y - 19, 10, 12, dark);
+      box(x + i - 4, y - 18, 8, 8, "#53889a");
+      box(x + i - 4, y - 17, 8, 2, "#abebd9");
+      box(x + i, y - 18, 1, 8, dark);
+      box(x + i - 6, y - 10, 13, 2, "#ad6536");
+    }
+    box(x - 7, y - 18, 14, 18, dark);
+    box(x - 5, y - 16, 10, 16, "#703c30");
+    box(x + 2, y - 9, 2, 2, "#ffdb67");
+    box(x - 11, y - 2, 22, 4, "#b88157");
+    box(x - 9, y - 2, 18, 1, "#ffe596");
+    box(x + 13, y - 55, 7, 20, dark);
+    for (let j = 0; j < 22; j++) {
+      let w = 30 - Math.floor(j * (p.climate === "Fort" ? 0.06 : 0.52));
+      box(x - w, y - 25 - j, w * 2, 1, dark);
+      box(x - w + 2, y - 26 - j, 2 * w - 4, 1, roof);
+      if (j % 5 === 0) box(x - w + 2, y - 26 - j, w * 2 - 4, 1, "#3e24395e");
+      if (j % 5 === 1)
+        for (let i = -w + 4; i < w - 4; i += 6)
+          box(x + i, y - 27 - j, 3, 1, "#ffffff66");
+    }
+    box(x - 20, y - 48, 40, 3, "#ffe292");
+  }
+  label(x, y - 54, name);
+}
+function buildLand() {
+  let p = port(),
+    key = g.seed + " " + p.i;
+  if (landKey === key) return;
+  landKey = key;
+  trees = [];
+  land = document.createElement("canvas");
+  land.width = 460;
+  land.height = 420;
+  let old = c;
+  c = land.getContext("2d");
+  c.translate(230, 210);
+  let snow = p.climate === "Snow",
+    dry = ["Desert", "Volcano", "Ruins", "Foundry"].includes(p.climate),
+    green = snow
+      ? "#e2f1ef"
+      : dry
+        ? "#bb8662"
+        : ["#82bf65", "#94c967", "#7fc48a"][p.i % 3];
+  for (let j = 0; j < 5; j++)
+    for (let i = -144; i <= 144; i++) {
+      let w =
+        Math.sqrt(1 - (i / 144) ** 2) * 170 + Math.sin(i * 0.09 + p.i) * 3;
+      box(
+        -w - 18 + j * 7,
+        i + 14 - j * 6,
+        w * 2 + 36 - j * 14,
+        1,
+        ["#319ca9", "#9ce4ce", "#bd8051", "#f9db91", green][j],
+      );
+    }
+  for (let i = 0; i < 1500; i++) {
+    let x = rand(i + p.i) * 340 - 170,
+      y = rand(i + 15) * 270 - 135;
+    if ((x / 159) ** 2 + (y / 132) ** 2 < 1) {
+      box(x, y, 3, 1, i % 3 ? "#143d3726" : "#ffffff44");
+      if (i % 25 === 0) {
+        box(x, y - 2, 2, 3, "#fff2a1");
+        box(x + 2, y - 1, 2, 2, "#ff8865");
+      }
+    }
+  }
+  for (let [x, y, w, h] of [
+    [-12, -104, 24, 242],
+    [-69, -21, 138, 20],
+    [-120, 63, 240, 15],
+  ]) {
+    box(x, y, w, h, "#dca765");
+    box(x + 2, y + 2, w - 4, h - 4, "#f3ce83");
+  }
+  for (let j = 0; j < 10; j++) {
+    box(-15, 122 + j * 5, 30, 5, "#6a3b31");
+    box(-14, 122 + j * 5, 28, 4, "#c5864d");
+    box(-13, 122 + j * 5, 22, 1, "#ffd288");
+  }
+  for (let j = 0; j < 45; j++) {
+    let x = rand(j + p.i) * 310 - 155,
+      y = rand(j + 52) * 245 - 122;
+    if (
+      Math.abs(x) > 23 &&
+      Math.abs(y - 68) > 18 &&
+      Math.abs(y + 12) > 22 &&
+      (x / 155) ** 2 + (y / 130) ** 2 < 1 &&
+      !locations().some((o) => dist({ x, y }, o) < 41) &&
+      Math.abs(y + 110) > 18
+    ) {
+      trees.push({ x, y });
+      tree(x, y, snow);
+    }
+  }
+  scenery(p);
+  locations()
+    .slice(0, 4)
+    .forEach((o, i) => house(o, i, p));
+  c = old;
+}
+function drawLand() {
+  let x = Math.floor(W / 2 - g.x),
+    y = Math.floor(H * 0.51 - g.y);
+  if (g.room) box(0, 0, W, H, ink);
+  else water(g.x, g.y);
+  c.save();
+  c.translate(x, y);
+  if (g.room) {
+    let cave = g.room === "Grotto";
+    box(-81, -67, 162, 126, "#553642");
+    for (let j = -60; j < 54; j += 7) {
+      box(-76, j, 152, 6, cave ? "#445571" : "#ac6e45");
+      box(-75, j, 150, 1, "#ffea9944");
+    }
+    box(-76, -60, 152, 28, cave ? "#27334b" : "#79432c");
+    for (let i of [-62, -38, 38, 62]) {
+      box(i - 6, -53, 12, 15, "#ffca6d");
+      box(i, -53, 2, 15, ink);
+    }
+    box(-24, -32, 48, 20, "#562d2d");
+    box(-25, -32, 50, 7, "#fac478");
+    if (cave && port().fruit >= 0) fruitArt(c, 0, -38, port().fruit);
+    else sprite(0, -31, port().npcs[0]);
+    label(0, -62, nearby()?.name === "Relic" ? "Inspect" : g.room);
+    box(-15, 46, 30, 10, ink);
+    label(0, 54, "Exit");
+  } else {
+    c.drawImage(land, -230, -210);
+    for (let o of locations().slice(4)) {
+      if (o.type === "npc") {
+        sprite(o.x, o.y, port().npcs[o.n], Math.sin(t * 4));
+        label(o.x, o.y - 33, o.name);
+        continue;
+      }
+      if (o.name === "Chest" && port().looted) continue;
+      box(o.x - 7, o.y - 11, 14, 11, "#65312c");
+      box(o.x - 6, o.y - 10, 12, 5, "#edac46");
+      box(o.x - 1, o.y - 6, 3, 3, "#fff3b0");
+      label(o.x, o.y - 15, o.name);
+    }
+    vessel(
+      38,
+      166 + Math.sin(t * 2),
+      0.87,
+      colors[g.sail],
+      colors[g.paint],
+      colors[g.flag],
+    );
+  }
+  oval(Math.round(g.x), Math.round(g.y), 9, 3, "#15243866");
+  sprite(g.x, g.y, g, walking ? Math.sin(t * 15) : 0, dir);
+  c.restore();
+}
+let hudClock = 0;
+function render(dt) {
+  if (g.battle) return drawFight();
+  if (!g.sea && !g.room) buildLand();
+  if (!play.hidden) move(dt);
+  if (g.sea) drawSea();
+  else drawLand();
+  if (g.time % 24 >= 19 || g.time % 24 < 6) box(0, 0, W, H, "#13205063");
+  if ((hudClock += dt) > 0.12 && !play.hidden) {
+    hudClock = 0;
+    hud();
+  }
+}
+
+// 04sea.js
+const ships = split(
+    "Rowboat|Fishing vessel|Sloop|Schooner|Brigantine|Frigate|Galleon|Military warship",
+  ),
+  costs = [0, 190, 430, 760, 1250, 1960, 2650, 3900],
+  speeds = [50, 54, 73, 81, 78, 84, 69, 75];
+const capacity = () => g.ship + 1 + g.up[5],
+  cargoMax = () => 6 + g.ship * 4 + g.up[2] * 6;
+function weather() {
+  return ["Clear", "Trade wind", "Calm", "Fog", "Rain", "Storm"][
+    Math.floor(rand(g.seed + Math.floor(g.time / 5)) * 6)
+  ];
+}
+function sight() {
+  return (
+    Math.min(
+      195,
+      105 + g.stats[17] + has(1) * 24 + g.up[3] * 17 + has(6) * 11,
+    ) * (weather() === "Fog" ? 0.55 : 1)
+  );
+}
+function plot() {
+  for (let p of g.world)
+    if (!g.known[p.i] && dist(g, p) < sight()) {
+      g.known[p.i] = 1;
+      delete g.rumors[p.i];
+      say("Land sighted! Approach to dock.");
+      sound("find");
+    }
+  if (!g.routes.length || dist(g, g.routes.at(-1)) > 20) {
+    g.routes.push({ x: Math.round(g.x), y: Math.round(g.y) });
+    if (g.routes.length > 4200) g.routes.shift();
+  }
+}
+function launch() {
+  g.sea = true;
+  g.room = "";
+  g.x = port().x;
+  g.y = port().y + 44;
+  plot();
+  resume();
+}
+function dock(p) {
+  let fresh = g.known[p.i] !== 2 && g.known[p.i] !== 3;
+  g.island = p.i;
+  g.sea = false;
+  g.x = 0;
+  g.y = 143;
+  g.known[p.i] = Math.max(2, g.known[p.i] || 0);
+  if (fresh) {
+    gain(17, 2);
+    g.gold += 50;
+    g.rep[0]++;
+    news("You charted " + p.name + " • 50 Cr", p.i);
+    say(p.name + " discovered • +50 Cr");
+    sound("find");
+    progress("Explore");
+  }
+  resume();
+}
+function fleet() {
+  return g.world.map((p) => ({
+    x: p.x + Math.sin(p.i + g.time * 0.18) * 120,
+    y: p.y + Math.cos(p.i + g.time * 0.18) * 120,
+    p,
+    name: ["Trader", "Patrol", "Raiders", "Salvage", "Sea wyrm"][p.i % 5],
+  }));
+}
+function seaNear() {
+  let p = g.world.find((p) => dist(g, p) < 49);
+  if (p) return { ...p, name: "Dock" };
+  return fleet().find((o) => dist(o, g) < 45 && !(o.p.away > g.time));
+}
+function sail(a, b, dt) {
+  let w = weather(),
+    step =
+      speeds[g.ship] *
+      dt *
+      (1 + g.up[1] * 0.1 + g.stats[18] / 200) *
+      (w === "Storm" ? 0.64 : w === "Trade wind" ? 1.18 : 1);
+  let x = clamp(g.x + a * step + Math.sin(g.time) * dt * 3, 0, 2160),
+    y = clamp(g.y + b * step, 0, 1440);
+  if (!g.world.some((p) => Math.hypot(p.x - x, p.y - y) < 31)) {
+    g.x = x;
+    g.y = y;
+  }
+  plot();
+  let h = Math.floor(g.time);
+  advance(dt * 0.9);
+  if (h !== Math.floor(g.time)) {
+    if (h % 3 === 0) {
+      let n = Math.max(
+        1,
+        1 + Math.floor((g.d + g.ship + g.crew.length) / 5) - has(4) - g.up[7],
+      );
+      for (let k of ["food", "water"]) g[k] = Math.max(0, g[k] - n);
+    }
+    if (!g.food || !g.water) g.hull -= 4;
+    if (g.fruit >= 0 && w === "Storm") g.ki = Math.max(0, g.ki - 4);
+    if (w === "Storm")
+      g.hull -= Math.max(1, 5 + g.d - g.ship - g.up[0] - has(2));
+    if (g.hull <= 0) return lose("Shipwreck");
+    if (h % 5 === 0) {
+      sound("wave");
+      save();
+    }
+    if (h % 8 === 0) gain(18, 0.25);
+    if (h % 9 === 0 && g.bounty >= 100) return intercept(port());
+    if (h % 13 === 0 && Math.random() < 0.38 + 0.09 * g.d)
+      return encounter({
+        name: pick([
+          "Distress flare",
+          "Salvage",
+          "Raiders",
+          "Trader",
+          "Sea wyrm",
+        ]),
+        p: port(),
+      });
+  }
+}
+function drawSea() {
+  water(g.x, g.y);
+  c.save();
+  c.translate(Math.round(W / 2 - g.x), Math.round(H / 2 - g.y));
+  for (let p of g.world)
+    if (g.known[p.i] && dist(g, p) < 230) {
+      oval(p.x, p.y, 33, 23, "#5dd4c8");
+      oval(p.x, p.y, 30, 20, "#ffe39a");
+      oval(p.x, p.y - 2, 26, 17, p.climate === "Snow" ? "white" : "#71bd66");
+      tree(p.x - 9, p.y + 2, p.climate === "Snow");
+      box(p.x + 5, p.y - 10, 12, 11, "#ffe49a");
+      box(p.x + 3, p.y - 15, 16, 6, colors[p.owner]);
+      label(p.x, p.y + 32, g.known[p.i] === 1 ? "Landfall" : p.name);
+    }
+  for (let o of fleet())
+    if (dist(g, o) < sight() && !(o.p.away > g.time)) {
+      if (o.name === "Sea wyrm") oval(o.x, o.y, 14, 6, "#854478");
+      else vessel(o.x, o.y, 0.67, colors[o.p.owner]);
+      label(o.x, o.y + 11, o.name);
+    }
+  if (walking)
+    for (let i = 0; i < 7; i++)
+      box(g.x - 10 + i * 3, g.y + 2 + Math.sin(i + t * 7) * 3, 5, 1, "#d1ffff");
+  vessel(
+    g.x,
+    g.y + Math.sin(t * 3),
+    0.74 + 0.06 * g.ship,
+    colors[g.sail],
+    colors[g.paint],
+    colors[g.flag],
+  );
+  c.restore();
+  if (weather() === "Fog") box(0, 0, W, H, "#ccddea66");
+  if (["Storm", "Rain"].includes(weather()))
+    for (let i = 0; i < 90; i++) {
+      let x = rand(i) * W,
+        y = (rand(i + 80) * H + t * 120) % H;
+      line(x, y, x - 2, y + 6, "#c6eaffaa");
+    }
+}
+function rumor(target) {
+  let p =
+    target ||
+    g.world
+      .filter((p) => !g.known[p.i] && !g.rumors[p.i])
+      .sort((a, b) => dist(a, here()) - dist(b, here()))[0];
+  if (!p || g.known[p.i]) return say("No further leads.");
+  let a = rand(p.i + g.seed) * 6.28;
+  g.rumors[p.i] = { x: p.x + Math.cos(a) * 64, y: p.y + Math.sin(a) * 64 };
+  say("Search the circled area on your chart.");
+}
+function dots() {
+  return Object.entries(g.known).map(([i, k]) => {
+    let p = g.world[i];
+    return { x: p.x, y: p.y, title: k === 1 ? "Sighted" : p.name, k };
+  });
+}
+let focus, zoom;
+function drawChart(el, small = false) {
+  let ctx = el.getContext("2d"),
+    w = el.width,
+    h = el.height,
+    z = small ? 0.21 : zoom,
+    f = small ? here() : focus;
+  ctx.fillStyle = "#102e46";
+  ctx.fillRect(0, 0, w, h);
+  const px = (o) => w / 2 + (o.x - f.x) * z,
+    py = (o) => h / 2 + (o.y - f.y) * z;
+  function dot(o, r, color, name) {
+    let x = px(o),
+      y = py(o);
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, 7);
+    ctx.fillStyle = color;
+    ctx.fill();
+    if (name && !small) {
+      ctx.textAlign = "center";
+      ctx.font = "bold 14px monospace";
+      ctx.fillStyle = "#ffeab5";
+      ctx.fillText(name, x, y + 21);
+    }
+  }
+  for (let o of g.routes) dot(o, small ? 1 : 2, "#65b9bd");
+  if (!small) {
+    for (let o of Object.values(g.rumors)) {
+      dot(o, 84 * z, "#e6be6529");
+      dot(o, 3, "#ffe082", "?");
+    }
+    for (let o of g.marks) dot(o, 4, "#fc8570", o.title);
+  }
+  for (let o of dots())
+    dot(o, small ? 4 : 8, ["", "#94afc2", "#ffdc80", "#66e5b6"][o.k], o.title);
+  dot(here(), small ? 2.5 : 5, "#ff6339");
+  if (!small) {
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText("N ↑", 25, 23);
+    ctx.fillText("+", w / 2, h / 2 + 4);
+  }
+}
+function mini() {
+  drawChart($("#mini"), true);
+}
+function chart() {
+  focus = { x: here().x, y: here().y };
+  zoom = 0.48;
+  function redraw() {
+    drawChart($("#chart"));
+  }
+  panel(
+    "Sea chart",
+    () =>
+      '<canvas id=chart width=500 height=355 style="width:100%;touch-action:none;image-rendering:auto"></canvas><small>Drag to pan • Red is you • ? is a search area</small>' +
+      grid(
+        btn("− Zoom", () => {
+          zoom = Math.max(0.14, zoom / 1.5);
+          redraw();
+        }),
+        btn("+ Zoom", () => {
+          zoom = Math.min(1.8, zoom * 1.5);
+          redraw();
+        }),
+        btn("Add note at +", () => {
+          let title = prompt("Navigation note");
+          if (title)
+            g.marks.push({
+              ...focus,
+              title: title.replace(/[<>]/g, "").slice(0, 28),
+            });
+          redraw();
+        }),
+        btn("Undo last note", () => {
+          g.marks.pop();
+          redraw();
+        }),
+        btn("Center", chart),
+        btn("Journal", journal),
+      ),
+    resume,
+    () => {
+      let el = $("#chart"),
+        x,
+        y;
+      el.onpointerdown = (e) => {
+        el.setPointerCapture(e.pointerId);
+        x = e.clientX;
+        y = e.clientY;
+      };
+      el.onpointermove = (e) => {
+        if (el.hasPointerCapture(e.pointerId)) {
+          let r = 500 / el.clientWidth / zoom;
+          focus.x = clamp(focus.x + (x - e.clientX) * r, -100, 2260);
+          focus.y = clamp(focus.y + (y - e.clientY) * r, -100, 1540);
+          x = e.clientX;
+          y = e.clientY;
+          redraw();
+        }
+      };
+      redraw();
+    },
+  );
+}
+function journal() {
+  panel(
+    "Cartography",
+    () =>
+      "<b>" +
+      dots().filter((o) => o.k > 1).length +
+      " / 21 islands • " +
+      g.encounters +
+      " encounters</b>" +
+      Object.keys(g.known)
+        .map((i) => {
+          let p = g.world[i];
+          return g.known[i] === 1
+            ? "<p>Unidentified coastline</p>"
+            : "<section><b>" +
+                p.name +
+                " • " +
+                regions[p.r] +
+                "</b><br>" +
+                p.climate +
+                " · " +
+                (g.known[i] === 3 ? "Explored" : "Discovered") +
+                " · Danger " +
+                p.danger +
+                "<br>" +
+                p.visited.join(" · ") +
+                (p.visited.includes("Grotto") ? "<br>" + p.relic : "") +
+                (p.looted ? " • Chest opened" : "") +
+                "</section>";
+        })
+        .join("") +
+      g.events.map((e) => "<p>" + esc(e) + "</p>").join(""),
+  );
+}
+
+// 05career.js
+const styles = split(
+    "Boxing|Kickboxing|Grappling|Open palm|Swordsmanship|Twin blades|Heavy weapons|Marksmanship|Mystic",
+  ),
+  repNames = split(
+    "Notoriety|Civilian|Criminal|Government|Liberation|Honor|Fear|Influence",
+  );
+const jobs = split(
+    "Recover a cache|Apprehend a raider|Track a fugitive|Survey a hidden shrine|Fund relief|Scout a coast",
+  ),
+  goals = split("Treasure|Duel|Duel|Investigate|Aid|Explore");
+function news(text, i) {
+  g.news.unshift({ day: day(g), text, i });
+  g.news.length = Math.min(35, g.news.length);
+}
+function gain(i, n = 1) {
+  g.stats[i] = Math.min(
+    100,
+    g.stats[i] +
+      (n * (1.1 + g.potential * 0.3)) / (1 + g.d * 0.16 + g.stats[i] * 0.018),
+  );
+}
+function advance(h) {
+  let old = day(g);
+  g.time += h;
+  for (let d = old + 1; d <= day(g); d++) {
+    if (d % 365 === 1) g.age++;
+    if (g.task && d > g.task.due) {
+      g.task = null;
+      g.rep[5]--;
+      say("Commission expired");
+    }
+    let pay = g.crew.length * (3 + g.d) + (g.faction === 4 ? 8 : 0);
+    for (let n of g.crew)
+      n.loyal = clamp(n.loyal + (g.gold < pay ? -12 : 1), 0, 100);
+    g.gold = Math.max(0, g.gold - pay);
+    g.crew = g.crew.filter((n) => {
+      if (n.loyal) return true;
+      n.hired = false;
+      news(n.name + " quit over unpaid wages.");
+      return false;
+    });
+    simulate(d);
+  }
+}
+function progress(type) {
+  if (g.task?.type !== type) return;
+  let task = g.task;
+  g.task = null;
+  g.gold += task.pay;
+  g.merit++;
+  gain(19);
+  g.rep[5]++;
+  g.rep[[2, 3, 0, 4, 7, 1][g.faction]] += 3;
+  let next = 2 + Math.floor(g.d / 2) + g.rank;
+  if (g.merit >= next && g.rank + 1 < ranks[g.faction].length) {
+    g.rank++;
+    g.merit = 0;
+    news(g.name + " promoted to " + rank(g));
+  }
+  say("Commission paid • +" + task.pay + " Cr • " + rank(g));
+  save();
+}
+function guide() {
+  panel(
+    "Your first tide",
+    () =>
+      "<b>" +
+      factions[g.faction] +
+      " • " +
+      rank(g) +
+      "</b><p>" +
+      [
+        "Search the outer beach for a brass chest.",
+        "Challenge the raider east of the academy.",
+        "Seek the duelist beyond the square.",
+        "Inspect the stone altar in the grotto.",
+        "Open Faction and fund a relief effort.",
+        "Land somewhere new.",
+      ][g.faction] +
+      " Pick up your commission at the board south of the square.</p>" +
+      btn("Skip & explore", resume, "gold") +
+      "<h3>Making landfall</h3><p>Drag the pad or use WASD. Tap Walk to sprint. Approach a sign, door or person and use the round action button or E. Inside, walk up to the counter. Walk south to exit.</p><p>Buy food and water in the market. Follow the middle road south to Dock. Sail sideways to clear the coast. Ask a sailor for a lead and use Chart (M) to steer toward the circle. Get close and tap Dock.</p><h3>Making a name</h3><p>Open Menu (Q) for supplies, recruits and rank. Study at the Academy to unlock Willforce. Search grottos for Mythic Fruits. Inspect your inventory before eating one.</p><p>In battle, watch the range and enemy intent. Guard restores stamina. Defeat costs money and causes injury. Iron journeys end on defeat. Rest to heal.</p>" +
+      btn("Set out", resume, "gold"),
+  );
+}
+function menu() {
+  panel(
+    "Captain’s log",
+    () =>
+      "<b>" +
+      esc(g.name) +
+      " · " +
+      rank(g) +
+      "</b><br><small>" +
+      levels[g.d] +
+      " • Day " +
+      day(g) +
+      " • " +
+      (g.iron ? "Iron Journey" : "Standard") +
+      "</small>" +
+      grid(
+        ...[
+          "Character",
+          "Chart",
+          "Inventory",
+          "Abilities",
+          "Training",
+          "Missions",
+          "Ship",
+          "Crew",
+          "Faction",
+          "Gazette",
+          "Journal",
+          "Settings",
+          "Field guide",
+          "Save & title",
+        ].map((s, i) =>
+          btn(
+            s,
+            [
+              character,
+              chart,
+              inventory,
+              abilities,
+              () => train(false),
+              () => board(false),
+              shipyard,
+              crew,
+              faction,
+              gazette,
+              journal,
+              settings,
+              guide,
+              () => {
+                save();
+                home();
+              },
+            ][i],
+          ),
+        ),
+      ) +
+      btn(g.sea ? "Rest on deck • 6h" : "Make camp • 6h", () => rest(6)),
+  );
+}
+function character() {
+  panel(
+    "Character",
+    () =>
+      '<section style="text-align:center;background:#e5c48e;color:#392337"><strong>' +
+      (g.bounty ? "WANTED" : "SEAFARER") +
+      '</strong><br><canvas id=portrait width=32 height=32 style="width:105px"></canvas><br>' +
+      esc(g.name) +
+      " • " +
+      g.bounty +
+      " Cr<br>" +
+      rank(g) +
+      " · Power " +
+      rating(g) +
+      "</section>" +
+      g.age +
+      " years · " +
+      g.height +
+      " cm · " +
+      g.weight +
+      " kg · " +
+      backgrounds[g.bg] +
+      "<p>" +
+      ["Bold", "Careful", "Charming"][g.trait] +
+      " • " +
+      (g.injury ? "Injured" : "Fit") +
+      " • Seed " +
+      g.seed +
+      "</p>" +
+      stats
+        .map(
+          (s, i) =>
+            "<div class=row>" +
+            s +
+            "<b>" +
+            g.stats[i].toFixed(1) +
+            "</b></div>",
+        )
+        .join(""),
+    resume,
+    () => portrait($("#portrait"), g),
+  );
+}
+function spend(n) {
+  if (g.gold < n) {
+    say("Need " + n + " Crowns");
+    return false;
+  }
+  g.gold -= n;
+  return true;
+}
+function rest(h) {
+  advance(h);
+  g.sp = 100;
+  g.ki = 100;
+  g.hp = Math.min(100, g.hp + 35 + has(3) * 20 + g.up[6] * 12);
+  if (h >= 8 || has(3)) g.injury = 0;
+  resume();
+}
+function service(s) {
+  let p = port();
+  if (s === "Market") return market();
+  if (s === "Academy") return train(true);
+  if (s === "Hall") return portReport();
+  if (s === "Board") return board(true);
+  if (s === "Dock") return shipyard();
+  if (s === "Gather") {
+    if (p.harvest === day(g)) return say("Harvest again tomorrow.");
+    p.harvest = day(g);
+    g.food += 4;
+    g.wood += 2;
+    advance(1);
+    return say("Gathered 4 food and 2 timber");
+  }
+  if (s === "Chest") {
+    if (p.looted) return say("Already opened");
+    p.looted = true;
+    g.gold += 55 + p.danger * 5;
+    g.events.unshift("Cache at " + p.name);
+    progress("Treasure");
+    rumor();
+    save();
+    return say("Treasure • +" + (55 + p.danger * 5) + " Cr");
+  }
+  if (s === "Relic") {
+    if (!p.found) {
+      p.found = true;
+      gain(8, 2);
+      rumor();
+    }
+    progress("Investigate");
+    return expedition();
+  }
+}
+function talk(j) {
+  let p = port(),
+    n = p.npcs[j];
+  panel(
+    esc(n.name),
+    () =>
+      '<div class=row><canvas id=npc width=32 height=32 style="width:84px"></canvas><div>' +
+      n.age +
+      " years • " +
+      roles[n.role] +
+      "<br>" +
+      styles[n.style] +
+      " • " +
+      factions[p.owner] +
+      "</div></div>" +
+      [
+        () =>
+          "<p>“After the Beacon War, we burned every chart in the harbor. Ask me where the birds go at dusk.”</p>" +
+          grid(
+            btn("Ask for a bearing", () => {
+              resume();
+              rumor();
+            }),
+            btn("Dock work • 4h", () => {
+              g.gold += 32 + Math.floor(g.stats[3]);
+              gain(3);
+              advance(4);
+              resume();
+            }),
+          ),
+        () =>
+          "<p>“Give me a bunk and a share. I’ll take any watch.”</p>" +
+          btn("Recruit • 45 Cr", () => recruit(n), "gold"),
+        () =>
+          "<p>“Think you can collect on me?”</p>" +
+          btn(
+            "Challenge • threat " + p.danger,
+            () => beginFight(p, false),
+            "bad",
+          ),
+      ][j](),
+    resume,
+    () => portrait($("#npc"), n),
+  );
+}
+function recruit(n) {
+  if (g.crew.length >= capacity()) return say("No bunks left");
+  if (!spend(45)) return;
+  n.home = g.island;
+  n.hired = true;
+  g.crew.push(n);
+  gain(19);
+  progress("Recruit");
+  resume();
+}
+function crew() {
+  panel(
+    "Crew · " + g.crew.length + "/" + capacity(),
+    () =>
+      "<p>Wages • " +
+      (3 + g.d) +
+      " Cr each per day. Recruit at a Hire sign.</p>" +
+      g.crew
+        .map(
+          (n, i) =>
+            "<section><b>" +
+            esc(n.name) +
+            "</b> · Loyalty " +
+            n.loyal +
+            " · " +
+            (n.fruit < 0 ? "Mortal" : fruits[n.fruit][0]) +
+            select("Duty", roles, n.role, (v) => {
+              n.role = v;
+              crew();
+            }) +
+            "<small>" +
+            [
+              "Improves gun crews",
+              "Extends sight",
+              "Reduces storm wear",
+              "Improves rest",
+              "Saves stores",
+              "Adds cannon damage",
+              "Extends sight",
+              "Assists strikes",
+              "Improves prices",
+            ][n.role] +
+            "</small></section>",
+        )
+        .join(""),
+  );
+}
+function board(local) {
+  let p = port(),
+    options = [
+      [jobs[g.faction], goals[g.faction]],
+      ["Sign a sailor", "Recruit"],
+      ["Find a new shore", "Explore"],
+      ["Defeat a raider", "Duel"],
+      ["Recover buried gold", "Treasure"],
+      ["Investigate an altar", "Investigate"],
+      ["Deliver 2 " + goods[p.crop] + " to another market", "Delivery"],
+    ];
+  panel(
+    "Commissions",
+    () =>
+      "<b>" +
+      place(g) +
+      " • " +
+      rank(g) +
+      "</b><p>" +
+      g.merit +
+      " marks • Next rank at " +
+      (2 + Math.floor(g.d / 2) + g.rank) +
+      "</p>" +
+      (g.task
+        ? "<section>" +
+          esc(g.task.title) +
+          " • " +
+          g.task.pay +
+          " Cr • by day " +
+          g.task.due +
+          "<p>Complete anywhere before the deadline.</p>" +
+          btn("Abandon • −1 honor", () => {
+            g.rep[5]--;
+            g.task = null;
+            board(local);
+          }) +
+          "</section>"
+        : local
+          ? options
+              .filter((a, i) => options.findIndex((b) => b[1] === a[1]) === i)
+              .map(([title, type], i) => {
+                let pay =
+                  55 +
+                  p.danger * 6 +
+                  (i === 0 ? 45 : 0) +
+                  Math.floor(g.stats[23]);
+                return (
+                  "<p>" +
+                  btn(
+                    title + " • " + pay + " Cr",
+                    () => {
+                      g.task = {
+                        type,
+                        title,
+                        pay,
+                        due: day(g) + 6,
+                        origin: p.i,
+                        crop: p.crop,
+                      };
+                      if (type === "Explore") rumor();
+                      resume();
+                    },
+                    i === 0 ? "gold" : "",
+                  ) +
+                  "</p>"
+                );
+              })
+              .join("")
+          : "Visit the board or hall to take a job.") +
+      (local ? btn("Faction office", faction) : ""),
+  );
+}
+function faction() {
+  let p = port();
+  panel(
+    factions[g.faction],
+    () =>
+      "<p>" +
+      rank(g) +
+      " • " +
+      g.merit +
+      " marks</p>" +
+      repNames
+        .map((s, i) => "<div class=row>" + s + "<b>" + g.rep[i] + "</b></div>")
+        .join("") +
+      "<p>Port control • " +
+      factions[p.owner] +
+      "</p>" +
+      btn(
+        [
+          "Smuggle • +48 Cr / wanted",
+          "Patrol • lower threat / +25 Cr",
+          "Track • add 45 to local reward",
+          "Open supply lines • lower prices",
+          "Sponsor reform • 55 Cr",
+          "Survey • bearing & navigation",
+        ][g.faction],
+        special,
+        "gold",
+      ) +
+      "<small>Port duty • 5h / 15 stamina</small>" +
+      grid(
+        btn("Relief • 40 Cr", () => {
+          if (!spend(40)) return;
+          g.rep[1] += 3;
+          g.rep[7]++;
+          g.bounty = Math.max(0, g.bounty - 12);
+          progress("Aid");
+          advance(4);
+          resume();
+        }),
+        btn("Extort • +45 Cr", () => {
+          g.gold += 45;
+          g.rep[1] -= 3;
+          g.rep[3] -= 3;
+          g.rep[6] += 2;
+          g.bounty += 45 + g.rank * 15;
+          advance(8);
+          resume();
+        }),
+        btn("Claim port • 300 Cr", () => {
+          if (g.sea || g.rank < 2) return say("Land with rank 3 or higher");
+          if (spend(300)) {
+            p.owner = g.faction;
+            news(g.name + " claimed " + p.name, p.i);
+            resume();
+          }
+        }),
+        btn("Change sides", () =>
+          panel(
+            "Defect",
+            () =>
+              "<p>Lose rank and add 60 Cr to your bounty.</p>" +
+              grid(
+                ...factions.map((s, i) =>
+                  btn(
+                    s,
+                    () => {
+                      g.faction = i;
+                      g.rank = g.merit = 0;
+                      g.bounty += 60;
+                      g.task = null;
+                      resume();
+                    },
+                    "",
+                    i === g.faction,
+                  ),
+                ),
+              ),
+            faction,
+          ),
+        ),
+      ),
+  );
+}
+function train(local) {
+  function lesson(label, i, k) {
+    let price = local ? 12 : 0;
+    return btn(label, () => {
+      if (g.sp < 18) return say("Rest first");
+      if (i === 27 && !g.dominant) return say("No Dominion potential");
+      if (i === 24 && g.fruit < 0) return say("Requires a fruit");
+      if (!spend(price)) return;
+      advance(local ? 3 : 5);
+      g.sp -= 18;
+      gain(i, local ? 2 : 1);
+      if (k != null) {
+        g.style = k;
+        g.styles[k]++;
+      }
+      say(stats[i] + " → " + g.stats[i].toFixed(1));
+      train(local);
+    });
+  }
+  panel(
+    local ? "Academy" : "Field training",
+    () =>
+      "<p>" +
+      Math.floor(g.sp) +
+      " stamina • " +
+      g.gold +
+      " Cr<br>" +
+      (local ? "3h • 12 Cr" : "5h • free") +
+      " • 18 stamina per lesson</p><b>" +
+      styles[g.style] +
+      " equipped</b>" +
+      grid(
+        ...styles.map((s, k) =>
+          lesson(
+            s + " " + g.styles[k],
+            [14, 14, 14, 14, 15, 15, 15, 16, 24][k],
+            k,
+          ),
+        ),
+      ) +
+      "<h3>Attributes</h3>" +
+      grid(
+        ...stats.map((s, i) =>
+          i >= 25 && i <= 27 && !local
+            ? ""
+            : lesson(s + " " + Math.floor(g.stats[i]), i),
+        ),
+      ),
+  );
+}
+const stock = [
+  ["food", 8, 10],
+  ["water", 8, 8],
+  ["med", 1, 23],
+  ["ammo", 6, 15],
+  ["wood", 3, 16],
+];
+function stores() {
+  return (
+    g.gold +
+    " Cr • Food " +
+    g.food +
+    " • Water " +
+    g.water +
+    "<br>Medicine " +
+    g.med +
+    " • Rounds " +
+    g.ammo +
+    " • Timber " +
+    g.wood
+  );
+}
+function market() {
+  let p = port(),
+    factor = (p.price + g.d * 4) / 100;
+  function buy(s, cost, fn) {
+    let n = Math.ceil(cost * factor);
+    return btn(s + " · " + n, () => {
+      if (spend(n)) {
+        fn();
+        market();
+      }
+    });
+  }
+  panel(
+    "Market",
+    () =>
+      stores() +
+      grid(
+        ...stock.map(([k, n, v]) =>
+          buy("+" + n + " " + k, v, () => (g[k] += n)),
+        ),
+        buy("Partial chart", 21, rumor),
+        !g.weapon ? buy("Cutlass", 60, () => (g.weapon = 1)) : "",
+        !g.gun ? buy("Pistol", 88, () => (g.gun = true)) : "",
+        btn("Inn • 15 Cr", () => {
+          if (spend(15)) rest(9);
+        }),
+      ) +
+      (g.task?.type === "Delivery" && p.i !== g.task.origin
+        ? btn("Deliver consignment", () => {
+            let k = g.task.crop;
+            if (g.cargo[k] < 2) return say("Need 2 " + goods[k]);
+            g.cargo[k] -= 2;
+            progress("Delivery");
+            market();
+          })
+        : "") +
+      "<h3>Freight · " +
+      g.cargo.reduce((a, b) => a + b) +
+      "/" +
+      cargoMax() +
+      "</h3>" +
+      goods
+        .map((s, i) => {
+          let price = Math.round(
+              (20 + i * 7) * factor * (p.crop === i ? 0.55 : 1),
+            ),
+            sell = Math.floor(
+              price *
+                (0.74 + has(8) * 0.08 + Math.min(0.12, g.stats[23] / 400)),
+            );
+          return (
+            s +
+            " × " +
+            g.cargo[i] +
+            grid(
+              btn("Buy " + price, () => {
+                if (g.cargo.reduce((a, b) => a + b) >= cargoMax())
+                  return say("Hold full");
+                if (spend(price)) {
+                  g.cargo[i]++;
+                  market();
+                }
+              }),
+              btn("Sell " + sell, () => {
+                if (g.cargo[i]) {
+                  g.cargo[i]--;
+                  g.gold += sell;
+                  gain(23, 0.25);
+                  market();
+                }
+              }),
+            )
+          );
+        })
+        .join(""),
+  );
+}
+function inventory() {
+  panel(
+    "Inventory",
+    () =>
+      stores() +
+      "<p>" +
+      (g.weapon ? "Cutlass • " : "") +
+      (g.gun ? "Pistol" : "") +
+      "</p>" +
+      grid(
+        btn("Eat • +25 ST", () => {
+          if (g.food) {
+            g.food--;
+            g.sp = Math.min(100, g.sp + 25);
+            resume();
+          }
+        }),
+        btn("Treat • +45 HP", () => {
+          if (g.med) {
+            g.med--;
+            g.hp = Math.min(100, g.hp + 45);
+            g.injury = 0;
+            resume();
+          }
+        }),
+      ) +
+      "<p>" +
+      goods.map((s, i) => s + " × " + g.cargo[i]).join(" · ") +
+      "</p><h3>Mythic Fruits</h3>" +
+      g.bag.map((i) => btn(fruits[i][0], () => fruitPage(i))).join("") +
+      (!g.bag.length ? "None stored" : ""),
+  );
+}
+function shipyard() {
+  let local = !g.sea && !g.room && nearby()?.name === "Dock";
+  panel(
+    esc(g.boat),
+    () =>
+      "<b>" +
+      ships[g.ship] +
+      " · " +
+      g.hull +
+      "% hull • " +
+      g.gold +
+      " Cr</b><p>" +
+      capacity() +
+      " bunks · " +
+      cargoMax() +
+      " cargo · Speed " +
+      speeds[g.ship] +
+      "</p>" +
+      stores() +
+      grid(
+        btn("Patch • 1 timber", () => {
+          if (g.wood && g.hull < 100) {
+            g.wood--;
+            g.hull = Math.min(100, g.hull + 25 + g.up[0] * 5);
+            shipyard();
+          }
+        }),
+        btn("Refit colors", paint),
+      ) +
+      (local
+        ? btn("Set sail", launch, "gold") +
+          "<h3>Ship exchange</h3>" +
+          grid(
+            ...ships.map((s, i) => {
+              let n = costs[i] - Math.floor(costs[g.ship] * 0.6);
+              return btn(
+                s + " • " + n,
+                () => {
+                  if (
+                    g.crew.length > i + 1 + g.up[5] ||
+                    g.cargo.reduce((a, b) => a + b) > 6 + i * 4 + g.up[2] * 6
+                  )
+                    return say("Too much freight or crew");
+                  if (spend(n)) {
+                    g.ship = i;
+                    g.hull = 100;
+                    shipyard();
+                  }
+                },
+                "",
+                i === g.ship,
+              );
+            }),
+          ) +
+          "<h3>Upgrades</h3>" +
+          grid(
+            ...split(
+              "Hull|Sails|Hold|Spyglass|Cannons|Bunks|Infirmary|Pantry",
+            ).map((s, i) =>
+              btn(
+                s + " " + g.up[i] + " • " + (80 + g.up[i] * 70),
+                () => {
+                  if (spend(80 + g.up[i] * 70)) {
+                    g.up[i]++;
+                    shipyard();
+                  }
+                },
+                "",
+                g.up[i] >= 3,
+              ),
+            ),
+          ) +
+          "<h3>Passage • 30 Cr / 12h</h3>" +
+          grid(
+            ...g.world
+              .filter((p) => g.known[p.i] >= 2 && p !== port())
+              .map((p) =>
+                btn(p.name, () => {
+                  if (spend(30)) {
+                    advance(12);
+                    dock(p);
+                  }
+                }),
+              ),
+          )
+        : "<p>Visit the dock to trade ships, upgrade or book passage.</p>"),
+  );
+}
+function paint() {
+  panel(
+    "Ship colors",
+    () =>
+      input("Name", g.boat, (v) => (g.boat = v.replace(/[<>]/g, ""))) +
+      grid(
+        ...["paint", "sail", "flag"].map((k) =>
+          select(k, looks.Coat, g[k], (v) => (g[k] = v)),
+        ),
+      ) +
+      btn("Done", shipyard),
+    shipyard,
+  );
+}
+
+// 06powers.js
+// name, move, hue, damage, maximum range, secondary effect, field affinity
+const fruits = [
+  ["Rebound", "Return blow", "#ff8167", 23, 1, "reflect", "stride"],
+  ["Massshift", "Anchor fist", "#99a7b5", 35, 0, "stun", "stride"],
+  ["Resonance", "Vault breaker", "#7771ee", 21, 3, "pierce", "survey"],
+  ["Filament", "Silk bind", "#a7f5bc", 18, 2, "stun", "stride"],
+  ["Polarity", "Iron tide", "#df483a", 20, 3, "pull", "salvage"],
+  ["Mirage", "False horizon", "#be82eb", 15, 3, "evade", "survey"],
+  ["Direwolf", "Pack rush", "#929eac", 24, 2, "pull", "survey"],
+  ["Razorwing", "Sky dive", "#ffd061", 21, 3, "evade", "stride"],
+  ["Ironhide", "Horn drive", "#59657a", 29, 1, "armor", "salvage"],
+  ["Nightstalker", "Dusk ambush", "#6b398c", 27, 1, "evade", "stride"],
+  ["Titanape", "Crag throw", "#ad6440", 33, 0, "push", "salvage"],
+  ["Venomfang", "Coil bite", "#45c98a", 16, 1, "poison", "survey"],
+  ["Ember", "Cinder burst", "#ff7b27", 20, 2, "poison", "salvage"],
+  ["Frostveil", "Winter clasp", "#8ae4ff", 19, 2, "stun", "stride"],
+  ["Stormspark", "Arc leap", "#ffe533", 25, 3, "pull", "stride"],
+  ["Dune", "Glass gale", "#f2c270", 21, 2, "push", "salvage"],
+  ["Mist", "Fog shroud", "#c3f2ef", 17, 3, "evade", "survey"],
+  ["Ashfall", "Smother", "#535261", 18, 3, "poison", "survey"],
+];
+const category = (i) =>
+  ["Alteration", "Beastform", "Elemental"][Math.floor(i / 6)];
+function fruitArt(ctx, x, y, i) {
+  let col = fruits[i][2];
+  ctx.save();
+  ctx.translate(Math.floor(x), Math.floor(y));
+  for (let j = -9; j < 9; j++) {
+    let r = Math.round(
+        Math.sqrt(91 - j * j) * (1 + 0.15 * Math.sin(i + j * ((i % 4) + 1))),
+      ),
+      a = [6, 11].includes(i) ? Math.round((j * j) / 14) : 0;
+    ctx.fillStyle = ink;
+    ctx.fillRect(a - r - 1, j, 2 * r + 2, 2);
+    ctx.fillStyle = col;
+    ctx.fillRect(a - r, j, 2 * r, 1);
+    ctx.fillStyle = i === 4 ? "#389ae9" : "#210f363d";
+    ctx.fillRect(a, j, r, 1);
+    ctx.fillStyle = i === 17 ? "#ff6629" : "#ffffff99";
+    ctx.fillRect(a - r + 2 + ((j + i) % 3), j, j % 3 === 0 ? r : 2, 1);
+  }
+  ctx.fillStyle = "#5bb269";
+  ctx.fillRect(0, -14, 2, 6);
+  ctx.fillRect(-5, -13, 5, 3);
+  ctx.fillRect(2, -15, 4 + (i % 5), 2);
+  ctx.restore();
+}
+function shrine() {
+  let p = port();
+  if (p.fruit < 0)
+    return panel(
+      p.relic,
+      () =>
+        "<p>Salt crusts an empty offering bowl. The old chartmakers left their bearings here.</p>" +
+        btn("Study inscription", () => {
+          resume();
+          rumor();
+        }),
+    );
+  fruitPage(p.fruit, true);
+}
+function fruitPage(i, found = false) {
+  let [name, move, col, dmg, r, effect, field] = fruits[i];
+  function remove() {
+    g.bag.splice(g.bag.indexOf(i), 1);
+  }
+  panel(
+    name + " Fruit",
+    () =>
+      '<div class=row><canvas id=fruit width=32 height=32 style="width:95px"></canvas><div><b>' +
+      category(i) +
+      " · " +
+      (i % 3 === 0 ? "Very rare" : "Rare") +
+      "</b><br>" +
+      move +
+      " · " +
+      dmg +
+      " power<br>Range 0–" +
+      r +
+      " • " +
+      effect +
+      "</div></div><p>Field knack • " +
+      field +
+      ". Deep water and Nullstone suppress powers. Only one fruit per person.</p>" +
+      (found
+        ? btn(
+            "Store fruit",
+            () => {
+              port().fruit = -1;
+              g.bag.push(i);
+              g.events.unshift(name + " found at " + port().relic);
+              news(g.name + " recovered the " + name + " Fruit.", g.island);
+              resume();
+              inventory();
+            },
+            "gold",
+          )
+        : grid(
+            btn(
+              "Consume",
+              () => {
+                if (g.fruit >= 0) return say("Already bound");
+                if (confirm("Bind " + name + " permanently?")) {
+                  remove();
+                  g.fruit = i;
+                  gain(24, 2);
+                  resume();
+                }
+              },
+              "gold",
+              g.fruit >= 0,
+            ),
+            btn(
+              "Sell • 260 Cr",
+              () => {
+                remove();
+                g.gold += 260;
+                resume();
+              },
+              "",
+              g.sea,
+            ),
+            ...g.crew
+              .filter((n) => n.fruit < 0)
+              .map((n) =>
+                btn("Give to " + esc(n.name), () => {
+                  n.fruit = i;
+                  remove();
+                  resume();
+                }),
+              ),
+          )),
+    found ? resume : inventory,
+    () => fruitArt($("#fruit").getContext("2d"), 16, 18, i),
+  );
+}
+function abilities() {
+  let i = g.fruit,
+    f = fruits[i];
+  panel(
+    "Abilities",
+    () =>
+      (f
+        ? "<h3>" +
+          f[0] +
+          " • " +
+          category(i) +
+          "</h3><p>" +
+          f[1] +
+          " • " +
+          f[5] +
+          " • 14 WF. Mastery " +
+          g.stats[24].toFixed(1) +
+          "</p>" +
+          btn("Use " + f[6] + " • 10 WF", () => {
+            if (g.sea || g.ki < 10) return say("Requires land and 10 WF");
+            g.ki -= 10;
+            gain(24, 0.35);
+            resume();
+            if (f[6] === "survey") rumor();
+            else if (f[6] === "salvage") {
+              g.wood += 2;
+              say("Recovered 2 timber");
+            } else {
+              g.sp = Math.min(100, g.sp + 30);
+              say("Stride • +30 stamina");
+            }
+          }) +
+          (category(i) === "Beastform"
+            ? grid(
+                ...["Human", "Hybrid", "Beast"].map((s, k) =>
+                  btn(
+                    s,
+                    () => {
+                      if (g.ki >= k * 4) {
+                        g.ki -= k * 4;
+                        g.form = k;
+                        resume();
+                      }
+                    },
+                    g.form === k ? "gold" : "",
+                  ),
+                ),
+              ) +
+              "<small>Hybrid and beast move faster and hit harder. Each level costs 4 WF to enter and 1 extra stamina per attack.</small>"
+            : "")
+        : "<p>No fruit bound. Inspect the altar in a grotto.</p>") +
+      "<h3>Willforce</h3>Study at the Academy. Each technique costs 12 WF in combat." +
+      [
+        "Read intent and evade",
+        "Reinforce a strike and guard",
+        "Break focus and stun",
+      ]
+        .map(
+          (s, k) =>
+            "<section><b>" +
+            stats[25 + k] +
+            "</b> · " +
+            (k === 2 && !g.dominant ? "Dormant" : g.stats[25 + k].toFixed(1)) +
+            "<br>" +
+            s +
+            "</section>",
+        )
+        .join("") +
+      btn(
+        "Sense a coast • 12 WF",
+        () => {
+          g.ki -= 12;
+          resume();
+          rumor();
+        },
+        "",
+        !g.stats[25] || g.ki < 12,
+      ),
+  );
+}
+
+// 07fight.js
+const distances = ["Grapple", "Close", "Mid", "Long"];
+const specials = [
+  ["Slip cross", 17, 1, "evade"],
+  ["Axe kick", 23, 2, "push"],
+  ["Shoulder lock", 32, 0, "stun"],
+  ["Palm shock", 19, 1, "push"],
+  ["Lunge", 24, 2, "pierce"],
+  ["Twin cut", 26, 1, "poison"],
+  ["Maul", 34, 1, "push"],
+  ["Deadeye", 25, 3, "pierce"],
+  ["Spirit fist", 25, 2, "reflect"],
+];
+function intent(b) {
+  let n = g.world[b.i].npcs[2],
+    smart = Math.random() < 0.3 + g.d * 0.14;
+  if (b.stunned) return "Stunned";
+  if (b.range >= 2) return n.style === 7 || (smart && g.gun) ? "Shoot" : "Rush";
+  if (b.last === "Jab" && smart) return "Counter";
+  if (n.fruit >= 0 && Math.random() < 0.35) return "Surge";
+  return pick([
+    "Strike",
+    "Haymaker",
+    "Guard",
+    n.style === 2 ? "Clinch" : "Strike",
+  ]);
+}
+function beginFight(p, sea) {
+  let n = p.npcs[2],
+    power = p.danger + Math.floor(n.xp / 3);
+  g.battle = {
+    i: p.i,
+    sea,
+    range: 1,
+    hp: 55 + power * 5,
+    max: 55 + power * 5,
+    power,
+    log: "Choose your opening.",
+    turn: 0,
+    poison: 0,
+    stone: p.climate === "Foundry",
+    last: "",
+    repeat: 0,
+  };
+  g.battle.intent = intent(g.battle);
+  fightUI();
+  save();
+}
+function moves() {
+  let b = g.battle,
+    i = g.style,
+    f = fruits[g.fruit],
+    m = [
+      ["Jab", 9, 1, 3, "", 0, 0, 14],
+      ["Kick", 16, 2, 8, "push", 1, 0, 14],
+      ["Throw", 23, 0, 10, "push", 0, 0, 14],
+      ["Guard", 0, 3, 0, "armor"],
+      ["Close in", 0, 3, 0, "close"],
+      ["Backstep", 0, 3, 2, "back"],
+      ["Counter", 17, 1, 6, "counter"],
+      ["Dodge", 0, 3, 4, "evade"],
+    ];
+  let [s, d, r, e] = specials[i];
+  if (
+    (i < 4 ||
+      (i <= 6 && g.weapon) ||
+      (i === 7 && g.gun && g.ammo) ||
+      (i === 8 && f)) &&
+    (!g.form || g.form === 1 || i < 4)
+  )
+    m.push([
+      s,
+      d + Math.min(12, g.styles[i]),
+      r,
+      11,
+      e,
+      i === 7 ? 2 : 0,
+      i === 8 ? 6 : 0,
+      i < 4 ? 14 : i === 7 ? 16 : i === 8 ? 24 : 15,
+    ]);
+  if (g.weapon && g.form !== 2) m.push(["Slash", 19, 1, 7, "pierce", 0, 0, 15]);
+  if (g.gun && g.ammo && g.form !== 2)
+    m.push(["Shoot", 21, 3, 4, "", 2, 0, 16]);
+  if (f && !b.stone) m.push([f[1], f[3], f[4], 4, f[5], 0, 14, 24]);
+  for (let k = 0; k < 3; k++)
+    if (g.stats[k + 25])
+      m.push([
+        ["Read", "Fortify", "Dominion"][k],
+        [9, 22, 14][k],
+        [3, 1, 3][k],
+        0,
+        ["evade", "armor", "stun"][k],
+        0,
+        12,
+        k + 25,
+      ]);
+  return m;
+}
+function available([s, d, r, cost, e, min = 0, ki = 0]) {
+  return (
+    g.battle.range >= min &&
+    g.battle.range <= r &&
+    g.sp >= cost + (d ? g.form : 0) &&
+    g.ki >= ki
+  );
+}
+function fightUI() {
+  let b = g.battle,
+    n = g.world[b.i].npcs[2];
+  panel(
+    "Round " + (b.turn + 1) + " · " + distances[b.range],
+    () =>
+      '<canvas id=arena width=280 height=83 style="width:100%;max-height:23vh"></canvas><div class=row><b>You ' +
+      g.hp +
+      " HP</b><strong>" +
+      esc(n.name) +
+      " " +
+      b.hp +
+      " HP</strong></div><div class=row><small>" +
+      Math.floor(g.sp) +
+      " ST · " +
+      Math.floor(g.ki) +
+      " WF</small><b>Intent • " +
+      b.intent +
+      '</b></div><p style="font-size:14px">' +
+      esc(b.log) +
+      (b.stone ? " • Nullstone" : "") +
+      "</p>" +
+      grid(
+        ...moves().map((m) =>
+          btn(
+            m[0] + (m[6] ? " · " + m[6] + " WF" : m[3] ? " · " + m[3] : " "),
+            () => turn(m),
+            m[6] ? "mint" : "",
+            !available(m),
+          ),
+        ),
+        btn("Retreat", () => {
+          if (Math.random() < 0.72 - g.d * 0.08 || b.range === 3) escapeFight();
+          else turn(["Stumble", 0, 3, 0, ""]);
+        }),
+        btn("Surrender", () => lose("Surrender"), "bad"),
+      ),
+    null,
+  );
+}
+function drawFight() {
+  let el = $("#arena");
+  if (!el) return;
+  let old = c;
+  c = el.getContext("2d");
+  let b = g.battle,
+    z = g.world[b.i].npcs[2];
+  box(0, 0, 280, 83, "#edb277");
+  oval(130, 31, 16, 16, "#ffedaf");
+  box(0, 38, 280, 45, "#347990");
+  for (let i = 0; i < 20; i++)
+    box(rand(i) * 280, 40 + rand(i + 3) * 18, 16, 1, "#a2dfd6");
+  for (let i = 0; i < 5; i++) {
+    box(0, 58 + i * 5, 280, 5, "#78443a");
+    box(0, 58 + i * 5, 280, 4, "#af704b");
+  }
+  let d = 31 + b.range * 22,
+    k = Math.max(0, 1 - (performance.now() - (b.at || 0)) / 400);
+  c.save();
+  c.translate(140 - d + k * d * 0.65, 71);
+  c.scale(1.7, 1.7);
+  sprite(0, 0, g, Math.sin(t * 4), 1);
+  c.restore();
+  c.save();
+  c.translate(140 + d, 70 - k * 10);
+  c.scale(1.7, 1.7);
+  sprite(0, 0, z, Math.sin(t * 4), -1);
+  c.restore();
+  for (let i = 0; i < 15 && k > 0; i++)
+    box(140 + d + Math.sin(i) * k * 36, 44 + Math.cos(i) * k * 30, 4, 4, b.fx);
+  c = old;
+}
+function turn(m) {
+  if (!available(m)) return;
+  let b = g.battle,
+    [s, base, r, cost, e, min = 0, energy = 0, skill = 14] = m,
+    old = b.range,
+    a = b.intent;
+  b.turn++;
+  b.at = performance.now();
+  b.fx = skill === 24 ? fruits[g.fruit][2] : energy ? "#a694ff" : "#ffe791";
+  g.sp = clamp(
+    g.sp - cost - (base ? g.form : 0) + (s === "Guard" ? 19 : 3),
+    0,
+    100,
+  );
+  g.ki -= energy;
+  if (skill === 16) g.ammo--;
+  b.repeat = s === b.last ? b.repeat + 1 : 0;
+  b.last = s;
+  let acc = clamp(
+    0.91 +
+      g.stats[6] * 0.004 -
+      g.injury * 0.11 -
+      (base > 22 ? 0.13 : 0) -
+      b.repeat * (0.08 + g.d * 0.02),
+    0.38,
+    0.99,
+  );
+  let hit = base && Math.random() < acc;
+  let damage = hit
+    ? Math.round(
+        base +
+          g.stats[skill] * 0.47 +
+          g.stats[0] * 0.24 +
+          g.form * 4 +
+          has(7) * 4 +
+          g.crew.filter((n) => n.fruit >= 0).length * 2,
+      )
+    : 0;
+  if (a === "Guard" && e !== "pierce" && skill !== 26)
+    damage = Math.floor(damage * 0.25);
+  if (e === "counter" && ["Guard", "Rush", "Stunned"].includes(a)) damage = 0;
+  if (hit && e === "poison") b.poison = 3;
+  if (b.poison > 0) {
+    damage += 5;
+    b.poison--;
+  }
+  b.hp = Math.max(0, b.hp - damage);
+  let incoming = Math.round(
+    (5 + b.power * 1.7 + g.d * 2 + Math.random() * 5) *
+      (a === "Haymaker" ? 1.65 : a === "Surge" ? 1.4 : 1) -
+      g.stats[4] * 0.22,
+  );
+  incoming = Math.max(1, incoming);
+  if (a === "Rush") {
+    b.range--;
+    incoming = 0;
+  }
+  if (a === "Clinch") b.range = 0;
+  if (a === "Guard" || a === "Stunned" || (a === "Counter" && !base) || !b.hp)
+    incoming = 0;
+  if (e === "armor" || e === "counter") incoming = Math.floor(incoming * 0.26);
+  if (
+    (e === "evade" && Math.random() < 0.85) ||
+    (e === "back" && a === "Haymaker") ||
+    (g.fruit >= 12 &&
+      !b.stone &&
+      g.ki >= 4 &&
+      Math.random() < 0.18 &&
+      a !== "Surge")
+  ) {
+    if (g.fruit >= 12 && !b.stone && g.ki >= 4) g.ki -= 4;
+    incoming = 0;
+  }
+  if (e === "reflect" && hit) {
+    b.hp = Math.max(0, b.hp - incoming);
+    incoming = 0;
+  }
+  b.stunned = e === "stun" && hit && a !== "Stunned";
+  if (e === "back" || (e === "push" && hit)) b.range++;
+  if (e === "close") b.range--;
+  if (e === "pull" && hit) b.range = 0;
+  b.range = clamp(b.range, 0, 3);
+  g.hp = Math.max(0, g.hp - incoming);
+  if (base) gain(skill, 0.3);
+  b.log =
+    s +
+    (base && !hit ? " missed" : " dealt " + damage) +
+    ". " +
+    a +
+    " dealt " +
+    incoming +
+    ".";
+  sound("hit");
+  if (!g.hp) return lose("Defeat");
+  if (!b.hp) {
+    let p = g.world[b.i];
+    p.cool = g.time + 20;
+    p.away = g.time + 8;
+    p.wins++;
+    p.npcs[2].xp++;
+    g.gold += 54 + b.power * 9 + (p.reward || 0);
+    p.reward = 0;
+    g.rep[0] += 2;
+    g.rep[1]++;
+    g.battle = null;
+    progress("Duel");
+    advance(2);
+    news(g.name + " beat " + p.npcs[2].name + " at " + p.name, p.i);
+    resume();
+    return say("Victory • reward collected");
+  }
+  b.intent = intent(b);
+  fightUI();
+  save();
+}
+function escapeFight() {
+  g.battle = null;
+  resume();
+  say("Escaped");
+}
+function lose(reason) {
+  g.battle = null;
+  g.naval = null;
+  g.dead = !!g.iron;
+  g.sea = false;
+  g.room = "";
+  g.x = 0;
+  g.y = 36;
+  g.gold = Math.floor(g.gold * (0.92 - 0.1 * g.d));
+  g.hp = 45;
+  g.sp = 55;
+  g.injury = 1;
+  g.hull = Math.max(40, g.hull);
+  g.food = Math.max(3, g.food);
+  g.water = Math.max(3, g.water);
+  advance(12 + g.d * 4);
+  save();
+  panel(
+    reason,
+    () =>
+      "<p>" +
+      (g.dead
+        ? "This Iron Journey has ended."
+        : "Returned to port injured. Rest at the inn or use medicine. Remaining funds • " +
+          g.gold +
+          " Cr.") +
+      "</p>" +
+      btn(g.dead ? "Title" : "Recover", g.dead ? home : resume),
+    null,
+  );
+}
+
+// 08world.js
+function simulate(d) {
+  let r = g.seed + d * 39,
+    p = g.world[Math.floor(rand(r) * 21)],
+    n = p.npcs[2],
+    s;
+  switch (Math.floor(rand(r + 2) * 6)) {
+    case 0:
+      p.price = clamp(p.price + (p.price > 112 ? -21 : 23), 65, 150);
+      s = p.name + " trade index moved to " + p.price;
+      break;
+    case 1:
+      p.owner = (p.owner + 1 + Math.floor(rand(r + 1) * 4)) % 5;
+      p.danger++;
+      s = factions[p.owner] + " seized " + p.name + ". Extra patrols deployed.";
+      break;
+    case 2:
+      if (p.fruit >= 0 && n.fruit < 0) {
+        n.fruit = p.fruit;
+        p.fruit = -1;
+        s =
+          n.name + " claimed the " + fruits[n.fruit][0] + " Fruit at " + p.name;
+        break;
+      }
+    case 3:
+      p.reward = (p.reward || 0) + 75;
+      s = n.name + " wanted in " + p.name + " • bonus " + p.reward + " Cr";
+      break;
+    case 4:
+      p.price = 75;
+      p.stock++;
+      s = "Trade fleet reached " + p.name + ". Goods discounted.";
+      break;
+    default:
+      n.xp += 3;
+      s = n.name + " won a duel at " + p.name + " and gained a combat tier.";
+  }
+  news(s, p.i);
+}
+function gazette() {
+  panel(
+    "The Ocean Gazette",
+    () =>
+      "<div class=kicker>Day " +
+      day(g) +
+      " • Harbor edition</div>" +
+      (g.news.length
+        ? g.news
+            .slice(0, 15)
+            .map(
+              (e, i) =>
+                "<section><small>Day " +
+                e.day +
+                "</small><p>" +
+                esc(e.text) +
+                "</p>" +
+                (e.i != null && !g.known[e.i]
+                  ? btn("Mark a rumor", () => {
+                      rumor(g.world[e.i]);
+                      chart();
+                    })
+                  : "") +
+                "</section>",
+            )
+            .join("")
+        : "<p>The first edition arrives tomorrow.</p>") +
+      btn("Harbor records", watchList) +
+      "<h3>Known challengers</h3>" +
+      g.world
+        .filter((p) => g.known[p.i] >= 2)
+        .sort((a, b) => b.npcs[2].xp - a.npcs[2].xp)
+        .map(
+          (p) =>
+            "<p>" +
+            esc(p.npcs[2].name) +
+            " • " +
+            p.name +
+            " • XP " +
+            p.npcs[2].xp +
+            "</p>",
+        )
+        .join(""),
+  );
+}
+function oceanAction(o) {
+  if (o?.name === "Dock") return dock(g.world[o.i]);
+  if (o) return encounter(o);
+  shipyard();
+}
+function encounter(o) {
+  g.encounters++;
+  let p = o.p;
+  p.away = g.time + 9;
+  if (o.name === "Patrol" && g.bounty >= 100) return intercept(p);
+  g.events.unshift(o.name + " • day " + day(g));
+  g.events.length = Math.min(48, g.events.length);
+  let trader = o.name === "Trader",
+    salvage = ["Salvage", "Distress flare"].includes(o.name);
+  panel(
+    o.name,
+    () =>
+      "<p>" +
+      stores() +
+      "</p>" +
+      grid(
+        btn("Avoid", resume),
+        btn("Hail for bearings", () => {
+          resume();
+          rumor();
+        }),
+        salvage
+          ? btn("Investigate", () => {
+              g.wood += 2;
+              g.gold += 25;
+              g.rep[1]++;
+              advance(2);
+              resume();
+            })
+          : btn(
+              "Engage",
+              () => {
+                if (trader || o.name === "Patrol") {
+                  g.bounty += 80;
+                  g.rep[3] -= 4;
+                }
+                g.naval = {
+                  i: p.i,
+                  range: 3,
+                  hp: 44 + p.danger * 4,
+                  name: o.name,
+                };
+                naval();
+              },
+              "bad",
+            ),
+        trader
+          ? btn("10 food & water • 20", () => {
+              if (spend(20)) {
+                g.food += 10;
+                g.water += 10;
+                resume();
+              }
+            })
+          : "",
+      ),
+    resume,
+  );
+}
+function naval() {
+  let a = g.naval,
+    p = g.world[a.i];
+  function maneuver(m) {
+    if (m === 0) {
+      if (!g.ammo) return say("Out of ammunition");
+      g.ammo--;
+      a.hp -= Math.max(
+        1,
+        Math.floor(
+          11 +
+            g.ship * 3 +
+            has(5) * 7 +
+            has(0) * 3 +
+            g.up[4] * 8 -
+            a.range * 2 +
+            Math.random() * 7,
+        ),
+      );
+      sound("hit");
+    }
+    if (m === 1) a.range = Math.max(0, a.range - 2);
+    if (m === 2) a.range = Math.min(4, a.range + 1);
+    if (m === 3 && a.range === 0) {
+      g.naval = null;
+      return beginFight(p, true);
+    }
+    if (m === 4 && Math.random() < 0.38 + a.range * 0.14 - g.ship * 0.02) {
+      g.naval = null;
+      return resume();
+    }
+    advance(0.5);
+    if (a.hp <= 0) {
+      g.gold += 94;
+      g.wood += 3;
+      g.naval = null;
+      gain(18);
+      news(g.boat + " won a naval action.");
+      resume();
+      return say("Victory • 94 Cr and timber");
+    }
+    if (a.range > 2) a.range--;
+    else
+      g.hull -= Math.max(
+        1,
+        Math.round(
+          (7 + p.danger + g.d * 2 - g.up[0] * 2) * (m === 2 ? 0.42 : 1),
+        ),
+      );
+    if (g.hull <= 0) return lose("Sunk");
+    naval();
+  }
+  panel(
+    "Naval action",
+    () =>
+      "<b>" +
+      esc(a.name) +
+      " • " +
+      a.hp +
+      " hull</b><p>Range " +
+      a.range +
+      " / 4 · Your hull " +
+      g.hull +
+      " · Rounds " +
+      g.ammo +
+      "</p>Close for stronger fire. Board at zero range." +
+      grid(
+        ...["Fire", "Close", "Evasive turn", "Board", "Escape"].map((s, i) =>
+          btn(
+            s,
+            () => maneuver(i),
+            "",
+            (i === 3 && a.range > 0) || (i === 0 && !g.ammo),
+          ),
+        ),
+      ),
+    null,
+  );
+  save();
+}
+
+// 09sound.js
+// Beethoven Op.125, finale theme excerpt, Schott 1826. D major, simplified rhythm.
+const theme = [
+  4,
+  4,
+  5,
+  7,
+  7,
+  5,
+  4,
+  2,
+  0,
+  0,
+  2,
+  4,
+  4,
+  2,
+  2,
+  null,
+  4,
+  4,
+  5,
+  7,
+  7,
+  5,
+  4,
+  2,
+  0,
+  0,
+  2,
+  4,
+  2,
+  0,
+  0,
+  null,
+];
+let audio,
+  noise,
+  beat = 0,
+  nextBeat = 0;
+function unlock() {
+  if (!window.AudioContext) return;
+  if (!audio) {
+    audio = new AudioContext();
+    noise = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
+    let buffer = noise.getChannelData(0);
+    for (let i = 0; i < buffer.length; i++) buffer[i] = Math.random() * 2 - 1;
+  }
+  if (audio.state === "suspended") audio.resume();
+}
+addEventListener("pointerdown", unlock);
+addEventListener("keydown", unlock);
+function sound(s) {
+  if (!audio || !opt.sound || document.hidden) return;
+  let a = audio.createBufferSource(),
+    v = audio.createGain(),
+    f = audio.createBiquadFilter(),
+    now = audio.currentTime;
+  a.buffer = noise;
+  f.frequency.value = {
+    tap: 750,
+    wave: 550,
+    step: 310,
+    hit: 1800,
+    find: 3800,
+    wind: 330,
+  }[s];
+  let d = {
+    tap: 0.04,
+    step: 0.08,
+    wave: 0.86,
+    hit: 0.19,
+    find: 0.28,
+    wind: 0.97,
+  }[s];
+  v.gain.value = opt.sound * (d > 0.7 ? 0.00048 : 0.0025);
+  v.gain.exponentialRampToValueAtTime(0.00001, now + d);
+  a.connect(f).connect(v).connect(audio.destination);
+  a.start();
+  a.stop(now + d);
+}
+setInterval(() => {
+  if (!audio || document.hidden || audio.state !== "running") return;
+  let now = audio.currentTime;
+  if (now < nextBeat) return;
+  let battle = g?.battle || g?.naval,
+    period = battle ? 0.24 : g?.sea ? 0.39 : g ? 0.5 : 0.43;
+  nextBeat = now + period;
+  if (beat % 6 === 0) sound(g?.sea ? "wave" : "wind");
+  if (!opt.music) return;
+  let n = theme[beat++ % theme.length];
+  if (n === null) return;
+  let a = audio.createOscillator(),
+    v = audio.createGain();
+  a.type = battle ? "triangle" : "sine";
+  a.frequency.value = (g?.sea ? 146.832 : 293.665) * 2 ** (n / 12);
+  v.gain.value = 0;
+  v.gain.linearRampToValueAtTime(opt.music * 0.0011, now + 0.04);
+  v.gain.exponentialRampToValueAtTime(0.00001, now + period * 1.4);
+  a.connect(v).connect(audio.destination);
+  a.start();
+  a.stop(now + period * 1.5);
+}, 50);
+
+// 10local.js
+const places = split(
+  "The orchard families hide their tide ledgers inside a bronze bell.|Signal towers still flash the last order of the Beacon War.|A copper coin buys one vote in the dock assembly.|The grove shelters a council of runaway pilots.|The glass court taxes every sail that crosses its windows.|Rope ladders lead to nests large enough to shelter ships.|The watch cuts a new harbor through the ice each winter.|Iron dust here carries traces of Nullstone. Fruit powers fail in duels.|Whalers return each spring to carve names into the pale arch.|Brokers settle disputes on a coin tossed into a well.|The last oasis belongs to a house of navigators.|Moths carry luminous pollen between the night gardens.|Storm glass forms along the lava shelf.|A split diadem marks the flood line of a drowned city.|Balloon crews tether their homes to a single basalt needle.|Captured flags hang in the signal room.|The fires below the old throne have never cooled.|Salvagers camp in an abandoned idol workshop.|Tide pools cover the last library of the chartmakers.|Weavers trade with passing ships from hanging platforms.|Wandering divers sift the abandoned bone beds for pearls.",
+);
+function portReport() {
+  let p = port();
+  panel(
+    p.name,
+    () =>
+      "<b>" +
+      regions[p.r] +
+      " · " +
+      p.climate +
+      "</b><p>" +
+      places[p.i] +
+      "</p><section>" +
+      factions[p.owner] +
+      " · " +
+      (p.pop ? p.pop + " residents" : "Seasonal camp") +
+      "<br>Exports " +
+      goods[p.crop] +
+      " · Trade index " +
+      p.price +
+      "<br>Local threat " +
+      p.danger +
+      " • Suggested power " +
+      (7 + p.danger * 2) +
+      "</section>" +
+      btn("Commission board", () => board(true)),
+  );
+}
+function special() {
+  let p = port(),
+    f = g.faction;
+  if (g.sea || p.lastDuty === day(g))
+    return say("Once a day in each port. Go ashore first.");
+  if (g.sp < 15) return say("Needs 15 stamina");
+  if (f === 4 && !spend(55)) return;
+  p.lastDuty = day(g);
+  g.sp -= 15;
+  switch (f) {
+    case 0:
+      g.bounty += 30;
+      g.gold += 48;
+      g.rep[2] += 2;
+      g.rep[1]--;
+      break;
+    case 1:
+      p.danger = Math.max(1, p.danger - 1);
+      g.gold += 25;
+      g.rep[3] += 2;
+      break;
+    case 2:
+      p.reward = (p.reward || 0) + 45;
+      g.rep[0]++;
+      break;
+    case 3:
+      p.price = Math.max(65, p.price - 10);
+      g.rep[4] += 2;
+      g.rep[3]--;
+      break;
+    case 4:
+      g.rep[7] += 3;
+      g.rep[1] += 2;
+      progress("Aid");
+      break;
+    case 5:
+      gain(17);
+      rumor();
+      break;
+  }
+  advance(5);
+  resume();
+}
+function scenery(p) {
+  for (let j = 0; j < 9; j++) {
+    let x = j < 5 ? -155 + j * 8 : 105 + (j - 5) * 11,
+      y = -33 - (j % 4) * 10;
+    switch (p.climate) {
+      case "Snow":
+      case "Forest":
+      case "Orchard":
+        tree(x, y, p.climate === "Snow");
+        break;
+      case "Volcano":
+      case "Foundry":
+      case "Fort":
+      case "Ruins":
+        box(x, y - 21, 10, 24, "#41405a");
+        box(x + 2, y - 20, 5, 22, "#717087");
+        box(x + 3, y - 16, 3, 7, p.climate === "Volcano" ? "#ff7b2e" : ink);
+        box(x - 1, y - 24, 12, 4, "#9c9094");
+        break;
+      case "Desert":
+      case "Palace":
+        box(x, y - 23, 9, 24, "#e6b474");
+        oval(x + 4, y - 23, 6, 6, "#fed061");
+        box(x + 3, y - 17, 2, 10, "#803c48");
+        break;
+      default:
+        line(x, y, x + 5, y - 19, "#723e34", 3);
+        for (let i = -1; i <= 1; i++)
+          line(
+            x + 5,
+            y - 19,
+            x + 5 + i * 10,
+            y - 23 + Math.abs(i) * 5,
+            "#2e8250",
+            4,
+          );
+    }
+  }
+}
+
+// 11events.js
+// A second island activity tied to the local landmark and economy.
+function expedition() {
+  let p = port(),
+    tier = 6 + p.danger * 2,
+    attribute = [
+      18, 16, 23, 22, 12, 2, 3, 21, 8, 13, 9, 20, 4, 7, 17, 15, 10, 11, 25, 19,
+      26,
+    ][p.i];
+  let ready = g.stats[attribute] >= tier,
+    done = p.surveyed;
+  panel(
+    p.relic,
+    () =>
+      "<p>" +
+      places[p.i] +
+      "</p><section><b>" +
+      [
+        "Trace a forgotten mooring",
+        "Rebuild the signal battery",
+        "Outbid the quay guild",
+        "Smuggle a pilot to safety",
+        "Petition the glass assembly",
+        "Scale the nest ladders",
+        "Cut an ice passage",
+        "Forge a safe steel casing",
+        "Decode the whalers’ marks",
+        "Beat the brokers at dice",
+        "Cross the salt flats",
+        "Distill a luminous antidote",
+        "Collect fresh storm glass",
+        "Reconstruct the tidal calendar",
+        "Chart the balloon currents",
+        "Cut down the captured flags",
+        "Enter the ember chamber",
+        "Lift a stone offering",
+        "Read the drowned script",
+        "Coordinate a sky convoy",
+        "Resist the song of the bones",
+      ][p.i] +
+      "</b><p>" +
+      stats[attribute] +
+      " " +
+      g.stats[attribute].toFixed(1) +
+      " / " +
+      tier +
+      " · 6h · 25 stamina</p>" +
+      (done
+        ? "Completed • recorded in journal"
+        : "Reward • " + (60 + p.danger * 11) + " Cr and a partial chart") +
+      "</section>" +
+      grid(
+        btn(
+          "Undertake",
+          () => {
+            if (!ready || done || g.sp < 25) return;
+            g.sp -= 25;
+            advance(6);
+            p.surveyed = true;
+            g.gold += 60 + p.danger * 11;
+            gain(attribute, 2);
+            g.rep[0] += 2;
+            g.events.unshift("Surveyed " + p.relic);
+            progress("Investigate");
+            resume();
+            rumor();
+          },
+          "gold",
+          done || !ready || g.sp < 25,
+        ),
+        btn("Inspect altar", shrine),
+      ),
+    resume,
+  );
+}
+function watchList() {
+  let known = g.world.filter((p) => g.known[p.i] >= 2);
+  panel(
+    "Harbor records",
+    () =>
+      "<b>Your bounty • " +
+      g.bounty +
+      " Cr</b><p>Above 100 Cr, patrols demand payment. Relief work reduces your warrant.</p>" +
+      known
+        .sort((a, b) => (b.reward || 0) - (a.reward || 0))
+        .map(
+          (p) =>
+            "<section><b>" +
+            esc(p.npcs[2].name) +
+            "</b> • " +
+            p.name +
+            "<br>" +
+            styles[p.npcs[2].style] +
+            " • " +
+            (p.cool > g.time ? "Recovering" : "Active") +
+            "<br>Bonus " +
+            (p.reward || 0) +
+            " Cr</section>",
+        )
+        .join(""),
+    gazette,
+  );
+}
+function intercept(p) {
+  panel(
+    "Warrant issued",
+    () =>
+      "<p>A patrol has recognized the " +
+      esc(g.boat) +
+      ". Pay your " +
+      g.bounty +
+      " Cr warrant or fight through the blockade.</p>" +
+      grid(
+        btn("Pay warrant", () => {
+          if (spend(g.bounty)) {
+            g.bounty = 0;
+            resume();
+          }
+        }),
+        btn(
+          "Run blockade",
+          () => {
+            g.naval = {
+              i: p.i,
+              range: 2,
+              hp: 48 + p.danger * 4,
+              name: "Patrol",
+            };
+            naval();
+          },
+          "bad",
+        ),
+      ),
+    null,
+  );
+}
+
+// 99.js
+function resize() {
+  let ratio = Math.max(1.25, Math.min(3, innerWidth / 215, innerHeight / 186));
+  W = screenCanvas.width = Math.round(innerWidth / ratio);
+  H = screenCanvas.height = Math.round(innerHeight / ratio);
+  c.imageSmoothingEnabled = false;
+}
+let prev = 0;
+function loop(now) {
+  requestAnimationFrame(loop);
+  if (now - prev < (opt.fps ? 31 : 15)) return;
+  let dt = Math.min(0.05, (now - prev) / 1000);
+  prev = now;
+  t += dt * (opt.motion ? 1 : 0.15);
+  if (!g) title();
+  else render(dt);
+}
+addEventListener("pagehide", save);
+addEventListener("resize", resize);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    save();
+    window.stopMove?.();
+  }
+});
+resize();
+apply();
+home();
+requestAnimationFrame(loop);
+if (location.protocol !== "file:" && "serviceWorker" in navigator)
+  navigator.serviceWorker
+    .register("./sw.js")
+    .catch(() => say("Offline cache unavailable"));
+
+</script></html>
